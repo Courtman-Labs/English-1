@@ -183,6 +183,15 @@
   .segRow{display:flex;gap:8px;flex-wrap:wrap}
   .seg{flex:1;min-width:110px;text-align:center;padding:10px 8px;border-radius:12px;border:2px solid rgba(217,168,60,.35);cursor:pointer;font-weight:700}
   .seg.active{background:rgba(217,168,60,.25);border-color:var(--gold);color:var(--gold)}
+.formGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}
+.formCell{display:flex;flex-direction:column;gap:4px;min-width:0}
+.formLab{font-size:12px;opacity:.8;text-align:center}
+.formGiven{font-weight:900;font-size:19px;text-align:center;padding:12px 6px;border-radius:12px;background:rgba(255,215,110,.12);border:1px dashed rgba(255,215,110,.5)}
+.formCell .fillIn{width:100%;min-width:0;box-sizing:border-box;margin:0}
+input.fillIn.formIn{max-width:none;font-size:17px;padding:10px 10px;text-align:center}
+input.formIn.correct{border-color:#8fc491;background:rgba(92,138,94,.25)}
+input.formIn.wrong{border-color:var(--wrong);background:rgba(192,91,77,.22)}
+@media (max-width:520px){.formGrid{grid-template-columns:1fr !important}}
 </style>
 </head>
 <body>
@@ -1741,6 +1750,291 @@ const QUESTS = [
   {"type": "order", "q": "Baue den Satz:", "words": ["Tomorrow", "is", "going", "to", "be", "hotter", "than", "today."], "c": "Tomorrow is going to be hotter than today."},
   {"type": "order", "q": "Baue den Satz:", "words": ["It's", "going", "to", "be", "the", "best", "day", "of", "the", "trip."], "c": "It's going to be the best day of the trip."},
  ]
+},
+{
+ id:"q29", num:"QUEST 29 · Die Argonath (Verbliste, Klasse 6)", title:"Unregelmäßige Verben: deine 71 angekreuzten (simple past)",
+ desc:"Alle unregelmäßigen Verben, die auf deiner Liste (Lehrbuch S. 206/207) angekreuzt sind – jedes Verb einmal, gefragt ist das simple past (wie in der Klassenarbeit am 16.12.).",
+ card:null, reward:"random",
+ rules:[
+  {"h": "🎯 Deine angekreuzten Verben – für die Klassenarbeit am 16.12.", "t": "Diese Quest fragt <b>alle 71 Verben</b> ab, die auf deiner Verbliste (Lehrbuch S. 206/207) mit <b>×</b> markiert sind – jedes genau einmal, in zufälliger Reihenfolge. Gefragt ist nur das <b>simple past</b> (2. Spalte), so wie es die Checkliste verlangt. Die 3. Spalte (past participle) brauchst du erst in Unit 3 für das present perfect.", "ex": ""},
+  {"h": "So funktioniert jede Aufgabe", "t": "Die <b>Grundform</b> ist vorgegeben, du tippst das <b>simple past</b> und drückst die Eingabetaste.", "table": [["Grundform", "simple past"], ["go", "went"]], "ex": "go – went"},
+  {"h": "Trick: simple past = Grundform", "t": "Bei diesen Verben ändert sich im simple past nichts: <b>cost</b>, <b>cut</b>, <b>hit</b>, <b>hurt</b>, <b>put</b>, <b>read</b>, <b>set up</b>. Achtung bei <b>read</b>: gleich geschrieben, aber [red] gesprochen.", "ex": "I put my bag on the chair yesterday."},
+  {"h": "Zwei Formen richtig", "t": "<b>burn</b> – burnt/burned, <b>learn</b> – learnt/learned, <b>smell</b> – smelt/smelled: eine Form reicht. <b>be</b> hat zwei Formen: <b>was</b> (I/he/she/it) und <b>were</b> (we/you/they).", "ex": ""},
+  {"h": "Kein -ed!", "t": "Unregelmäßige Verben bekommen <b>nie</b> -ed: <s>goed</s> → went, <s>buyed</s> → bought, <s>catched</s> → caught. Den Unterschied zu den regelmäßigen Verben übst du in Quest 30.", "ex": ""},
+  {"h": "📖 Die Liste S. 206", "table": [["Grundform", "simple past", "Deutsch"], ["be", "was/were", "sein"], ["become", "became", "werden"], ["begin", "began", "beginnen; anfangen"], ["bite", "bit", "beißen"], ["break", "broke", "(zer)brechen; kaputt machen"], ["bring", "brought", "(mit)bringen"], ["build", "built", "bauen"], ["burn", "burnt/burned", "(ver)brennen"], ["buy", "bought", "kaufen"], ["catch", "caught", "fangen"], ["come", "came", "kommen"], ["cost", "cost", "kosten"], ["cut", "cut", "schneiden"], ["do", "did", "machen; tun"], ["drink", "drank", "trinken"], ["drive", "drove", "fahren"], ["eat", "ate", "essen"], ["fall", "fell", "(hin)fallen"], ["feed", "fed", "füttern; ernähren"], ["feel", "felt", "fühlen"], ["fight", "fought", "kämpfen; (sich) streiten"], ["find", "found", "finden"], ["fly", "flew", "fliegen"], ["forget", "forgot", "vergessen"], ["forgive", "forgave", "vergeben; verzeihen"], ["get", "got", "bekommen; erhalten"], ["give", "gave", "geben"], ["go", "went", "gehen; fahren"], ["hang", "hung", "hängen"], ["have", "had", "haben"], ["hear", "heard", "hören"], ["hide", "hid", "(sich) verstecken"], ["hit", "hit", "schlagen; treffen"], ["hold", "held", "(fest)halten"]], "ex": ""},
+  {"h": "📖 Die Liste S. 207", "table": [["Grundform", "simple past", "Deutsch"], ["hurt", "hurt", "verletzen; sich wehtun"], ["keep", "kept", "(auf)bewahren; behalten"], ["know", "knew", "kennen; wissen"], ["learn", "learnt/learned", "lernen"], ["leave", "left", "(ver)lassen"], ["lie", "lay", "liegen"], ["lose", "lost", "verlieren"], ["make", "made", "machen; tun"], ["mean", "meant", "bedeuten; meinen"], ["meet", "met", "treffen"], ["pay", "paid", "(be)zahlen"], ["put", "put", "legen; setzen; stellen"], ["read", "read", "lesen"], ["ride", "rode", "fahren; reiten"], ["run", "ran", "laufen; rennen"], ["say", "said", "sagen"], ["see", "saw", "sehen"], ["sell", "sold", "verkaufen"], ["send", "sent", "senden; verschicken"], ["set up", "set up", "erbauen; errichten"], ["shoot", "shot", "schießen"], ["sit", "sat", "sitzen"], ["sleep", "slept", "schlafen"], ["smell", "smelt/smelled", "riechen; duften"], ["speak", "spoke", "sprechen"], ["stand", "stood", "stehen"], ["steal", "stole", "stehlen"], ["swim", "swam", "schwimmen"], ["take", "took", "nehmen"], ["tell", "told", "erzählen"], ["think", "thought", "(nach)denken; glauben"], ["throw", "threw", "werfen"], ["understand", "understood", "verstehen"], ["wake up", "woke up", "(auf)wachen; (auf)wecken"], ["wear", "wore", "anhaben; tragen"], ["win", "won", "gewinnen; siegen"], ["write", "wrote", "schreiben"]], "ex": ""},
+ ],
+ ex:[
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „be“ (sein)?", "f": [["be"], ["was/were", "was", "were", "were/was"]], "g": 0, "hint": "Bei „be“ reicht eine Form (was oder were) – beide zusammen gehen auch."},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „become“ (werden)?", "f": [["become"], ["became"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „begin“ (beginnen; anfangen)?", "f": [["begin"], ["began"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „bite“ (beißen)?", "f": [["bite"], ["bit"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „break“ ((zer)brechen; kaputt machen)?", "f": [["break"], ["broke"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „bring“ ((mit)bringen)?", "f": [["bring"], ["brought"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „build“ (bauen)?", "f": [["build"], ["built"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „burn“ ((ver)brennen)?", "f": [["burn"], ["burnt/burned", "burnt", "burned", "burned/burnt"]], "g": 0, "hint": "Hier sind zwei Formen richtig – eine reicht."},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „buy“ (kaufen)?", "f": [["buy"], ["bought"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „catch“ (fangen)?", "f": [["catch"], ["caught"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „come“ (kommen)?", "f": [["come"], ["came"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „cost“ (kosten)?", "f": [["cost"], ["cost"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „cut“ (schneiden)?", "f": [["cut"], ["cut"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „do“ (machen; tun)?", "f": [["do"], ["did"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „drink“ (trinken)?", "f": [["drink"], ["drank"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „drive“ (fahren)?", "f": [["drive"], ["drove"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „eat“ (essen)?", "f": [["eat"], ["ate"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „fall“ ((hin)fallen)?", "f": [["fall"], ["fell"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „feed“ (füttern; ernähren)?", "f": [["feed"], ["fed"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „feel“ (fühlen)?", "f": [["feel"], ["felt"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „fight“ (kämpfen; (sich) streiten)?", "f": [["fight"], ["fought"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „find“ (finden)?", "f": [["find"], ["found"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „fly“ (fliegen)?", "f": [["fly"], ["flew"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „forget“ (vergessen)?", "f": [["forget"], ["forgot"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „forgive“ (vergeben; verzeihen)?", "f": [["forgive"], ["forgave"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „get“ (bekommen; erhalten)?", "f": [["get"], ["got"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „give“ (geben)?", "f": [["give"], ["gave"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „go“ (gehen; fahren)?", "f": [["go"], ["went"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „hang“ (hängen)?", "f": [["hang"], ["hung"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „have“ (haben)?", "f": [["have"], ["had"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „hear“ (hören)?", "f": [["hear"], ["heard"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „hide“ ((sich) verstecken)?", "f": [["hide"], ["hid"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „hit“ (schlagen; treffen)?", "f": [["hit"], ["hit"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „hold“ ((fest)halten)?", "f": [["hold"], ["held"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „hurt“ (verletzen; sich wehtun)?", "f": [["hurt"], ["hurt"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „keep“ ((auf)bewahren; behalten)?", "f": [["keep"], ["kept"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „know“ (kennen; wissen)?", "f": [["know"], ["knew"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „learn“ (lernen)?", "f": [["learn"], ["learnt/learned", "learnt", "learned", "learned/learnt"]], "g": 0, "hint": "Hier sind zwei Formen richtig – eine reicht."},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „leave“ ((ver)lassen)?", "f": [["leave"], ["left"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „lie“ (liegen)?", "f": [["lie"], ["lay"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „lose“ (verlieren)?", "f": [["lose"], ["lost"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „make“ (machen; tun)?", "f": [["make"], ["made"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „mean“ (bedeuten; meinen)?", "f": [["mean"], ["meant"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „meet“ (treffen)?", "f": [["meet"], ["met"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „pay“ ((be)zahlen)?", "f": [["pay"], ["paid"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „put“ (legen; setzen; stellen)?", "f": [["put"], ["put"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „read“ (lesen)?", "f": [["read"], ["read"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „ride“ (fahren; reiten)?", "f": [["ride"], ["rode"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „run“ (laufen; rennen)?", "f": [["run"], ["ran"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „say“ (sagen)?", "f": [["say"], ["said"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „see“ (sehen)?", "f": [["see"], ["saw"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „sell“ (verkaufen)?", "f": [["sell"], ["sold"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „send“ (senden; verschicken)?", "f": [["send"], ["sent"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „set up“ (erbauen; errichten)?", "f": [["set up"], ["set up"]], "g": 0, "hint": "Das „up“ gehört mit dazu."},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „shoot“ (schießen)?", "f": [["shoot"], ["shot"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „sit“ (sitzen)?", "f": [["sit"], ["sat"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „sleep“ (schlafen)?", "f": [["sleep"], ["slept"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „smell“ (riechen; duften)?", "f": [["smell"], ["smelt/smelled", "smelt", "smelled", "smelled/smelt"]], "g": 0, "hint": "Hier sind zwei Formen richtig – eine reicht."},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „speak“ (sprechen)?", "f": [["speak"], ["spoke"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „stand“ (stehen)?", "f": [["stand"], ["stood"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „steal“ (stehlen)?", "f": [["steal"], ["stole"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „swim“ (schwimmen)?", "f": [["swim"], ["swam"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „take“ (nehmen)?", "f": [["take"], ["took"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „tell“ (erzählen)?", "f": [["tell"], ["told"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „think“ ((nach)denken; glauben)?", "f": [["think"], ["thought"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „throw“ (werfen)?", "f": [["throw"], ["threw"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „understand“ (verstehen)?", "f": [["understand"], ["understood"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „wake up“ ((auf)wachen; (auf)wecken)?", "f": [["wake up"], ["woke up"]], "g": 0, "hint": "Das „up“ gehört mit dazu."},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „wear“ (anhaben; tragen)?", "f": [["wear"], ["wore"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „win“ (gewinnen; siegen)?", "f": [["win"], ["won"]], "g": 0},
+  {"type": "forms", "n": 2, "q": "Wie heißt das simple past von „write“ (schreiben)?", "f": [["write"], ["wrote"]], "g": 0}
+ ]
+},
+{
+ id:"q30", num:"QUEST 30 · Caras Galadhon (Klassenarbeit 2, Klasse 6)", title:"Simple Past: regelmäßig oder unregelmäßig?",
+ desc:"Erkennen, ob ein Verb -ed bekommt oder eine eigene Form hat – mit den Schreibregeln (planned, tried, liked), der Aussprache von -ed und der Verneinung mit didn't, wasn't und weren't.",
+ card:null, reward:"random",
+ rules:[
+  {"h": "🎯 Klassenarbeit 2 · 16.12.", "t": "Aus der Checkliste: <i>„Ich kenne den Unterschied zwischen regelmäßigen und unregelmäßigen Verben im simple past.“</i> Nachlesen: Grammar File G1a + b (Lehrbuch S. 189/190: Aussagesätze und Verneinung) und die Verbliste S. 206/207.", "ex": ""},
+  {"h": "Regelmäßige Verben: Grundform + -ed", "table": [["walk", "walked"], ["visit", "visited"], ["play", "played"], ["scream", "screamed"]], "ex": "Yesterday we visited the Tower."},
+  {"h": "Die Schreibregeln für -ed", "table": [["stummes -e: nur -d", "live → lived, arrive → arrived"], ["Konsonant + y → -ied", "try → tried, study → studied"], ["Vokal + y: normal -ed", "play → played, enjoy → enjoyed"], ["einfacher Konsonant nach kurzem Vokal: verdoppeln", "plan → planned, stop → stopped, grab → grabbed"]], "ex": ""},
+  {"h": "Aussprache von -ed (S. 189)", "table": [["[d]", "nach Vokalen und stimmhaften Konsonanten", "love – loved, play – played"], ["[t]", "nach stimmlosen Konsonanten (p, k, s, sh, ch, f)", "help – helped, like – liked"], ["[ɪd]", "nur nach t oder d", "need – needed, paint – painted"]], "ex": "Nur bei [ɪd] hörst du eine zusätzliche Silbe: vis-it-ed."},
+  {"h": "Unregelmäßige Verben: eigene Form", "t": "Sie bekommen <b>kein -ed</b>, sondern eine eigene Form, die du auswendig lernen musst (Liste S. 206/207, Quest 29): go → <b>went</b>, see → <b>saw</b>, find → <b>found</b>, take → <b>took</b>, buy → <b>bought</b>. Falsch sind Formen wie <s>goed</s> oder <s>buyed</s>.", "ex": "Lily found a piece of silver in the mud."},
+  {"h": "Für alle Personen gleich", "t": "Im simple past gibt es <b>kein -s</b> bei he/she/it: I walked – she walked, I went – he went. Nur <b>be</b> hat zwei Formen: <b>was</b> (I/he/she/it) und <b>were</b> (we/you/they).", "ex": ""},
+  {"h": "Verneinung (G1b, S. 190): didn't + Grundform", "t": "Mit <b>didn't</b> steht das Verb immer in der <b>Grundform</b> – auch bei unregelmäßigen Verben: They didn't <b>take</b> the ship (nicht <s>didn't took</s>). Auch in Fragen: Did you <b>take</b> the Tube?", "ex": "Ty didn't see the ravens at the Tower."},
+  {"h": "Verneinung mit be: wasn't / weren't", "table": [["I / he / she / it", "wasn't"], ["we / you / they", "weren't"]], "ex": "Ty was nervous, but he wasn't scared. – They weren't happy. (Nie <s>didn't was</s>!)"},
+ ],
+ ex:[
+  {"type": "mc", "q": "Welches Verb ist UNREGELMÄSSIG?", "opts": ["walk", "take", "play", "visit"], "c": 1},
+  {"type": "mc", "q": "Welches Verb ist REGELMÄSSIG?", "opts": ["see", "go", "drop", "buy"], "c": 2},
+  {"type": "mc", "q": "Welches Verb ist UNREGELMÄSSIG?", "opts": ["scream", "pull", "notice", "hold"], "c": 3},
+  {"type": "mc", "q": "In welchem Satz steht ein UNREGELMÄSSIGES Verb?", "opts": ["Ruby screamed.", "Karam dropped Ty's bracelet.", "The bracelet rolled off the bridge.", "Lily found a piece of silver in the mud."], "c": 3},
+  {"type": "fill", "q": "Simple Past (regelmäßig): stop → ___", "c": ["stopped"], "hint": "Kurzer betonter Vokal + ein Konsonant: Konsonant verdoppeln."},
+  {"type": "fill", "q": "Simple Past (regelmäßig): try → ___", "c": ["tried"]},
+  {"type": "fill", "q": "Simple Past (regelmäßig): live → ___", "c": ["lived"]},
+  {"type": "fill", "q": "Simple Past (regelmäßig): grab → ___", "c": ["grabbed"]},
+  {"type": "fill", "q": "Simple Past (regelmäßig): study → ___", "c": ["studied"]},
+  {"type": "fill", "q": "Simple Past (regelmäßig): enjoy → ___", "c": ["enjoyed"], "hint": "Achtung: Vor dem y steht ein Vokal."},
+  {"type": "fill", "q": "Simple Past (regelmäßig): plan → ___", "c": ["planned"]},
+  {"type": "mc", "q": "Wie spricht man die Endung -ed in „visited“ aus?", "opts": ["[d] wie in loved", "[t] wie in helped", "[ɪd] wie in needed"], "c": 2},
+  {"type": "mc", "q": "Wie spricht man die Endung -ed in „stopped“ aus?", "opts": ["[d] wie in loved", "[t] wie in helped", "[ɪd] wie in needed"], "c": 1},
+  {"type": "mc", "q": "Wie spricht man die Endung -ed in „played“ aus?", "opts": ["[d] wie in loved", "[t] wie in helped", "[ɪd] wie in needed"], "c": 0},
+  {"type": "mc", "q": "Bei welchem Verb spricht man die Endung -ed als [ɪd] aus?", "opts": ["wanted", "walked", "lived", "dropped"], "c": 0, "hint": "[ɪd] hört man nur nach t oder d."},
+  {"type": "fill", "q": "Yesterday we ___ (go) to the Tower of London.", "c": ["went"]},
+  {"type": "fill", "q": "Lily ___ (find) a piece of silver in the mud.", "c": ["found"]},
+  {"type": "fill", "q": "We ___ (take) the Tube to Westminster.", "c": ["took"]},
+  {"type": "fill", "q": "Elizabeth II ___ (become) queen of England in 1952.", "c": ["became"]},
+  {"type": "fill", "q": "Last Saturday Ruby and Lily ___ (visit) a cathedral.", "c": ["visited"]},
+  {"type": "fill", "q": "Karam ___ (drop) Ty's bracelet.", "c": ["dropped"]},
+  {"type": "fill", "q": "The bracelet ___ (roll) off the bridge.", "c": ["rolled"]},
+  {"type": "fill", "q": "Sherlock ___ (run) along the river bank.", "c": ["ran"]},
+  {"type": "fill", "q": "Ruby ___ (scream) because she saw a rat.", "c": ["screamed"]},
+  {"type": "fill", "q": "We ___ (arrive) at the station at ten o'clock.", "c": ["arrived"]},
+  {"type": "fill", "q": "In the dungeon it ___ (be) very dark.", "c": ["was"]},
+  {"type": "fill", "q": "The children ___ (be) very tired after the guided tour.", "c": ["were"]},
+  {"type": "mc", "q": "Verneinung: We ___ the London Eye yesterday.", "opts": ["didn't saw", "didn't see", "not saw", "don't saw"], "c": 1, "hint": "Nach did/didn't steht immer die Grundform."},
+  {"type": "mc", "q": "Frage: ___ you ___ the Tube to Covent Garden?", "opts": ["Did … take", "Did … took", "Do … took", "Were … take"], "c": 0},
+  {"type": "fill", "q": "Finde den Fehler: „Lily didn't found the silver.“ Richtig ist:", "c": ["Lily did not find the silver.", "Lily didn't find the silver."]},
+  {"type": "fill", "q": "Verneinung: Ty was nervous, but he ___ scared.", "c": ["wasn't", "was not"]},
+  {"type": "fill", "q": "Verneinung: His friends were sad. They ___ happy.", "c": ["weren't", "were not"]},
+  {"type": "mc", "q": "Verneinung: The ravens ___ in the tower yesterday.", "opts": ["weren't", "wasn't", "didn't", "don't"], "c": 0},
+  {"type": "fill", "q": "Finde den Fehler: „The dungeon didn't was dark.“ Richtig ist:", "c": ["The dungeon wasn't dark.", "The dungeon was not dark."]},
+  {"type": "fill", "q": "Finde den Fehler: „We goed to the market.“ Richtig ist:", "c": ["We went to the market."]},
+  {"type": "fill", "q": "Finde den Fehler: „Ryan buyed fish and chips at the chippie.“ Richtig ist:", "c": ["Ryan bought fish and chips at the chippie."]},
+  {"type": "order", "q": "Baue den Satz:", "words": ["Last", "week", "we", "visited", "a", "haunted", "castle."], "c": "Last week we visited a haunted castle."},
+  {"type": "order", "q": "Baue den Satz:", "words": ["Ty", "didn't", "see", "the", "ravens", "at", "the", "Tower."], "c": "Ty didn't see the ravens at the Tower."}
+ ]
+},
+{
+ id:"q31", num:"QUEST 31 · Cair Andros (Klassenarbeit 2, Klasse 6)", title:"going to: Klassenarbeits-Training",
+ desc:"Ganze Sätze mit going to bilden: Pläne für London, Verneinung, Fragen, Kurzantworten, Vorhersagen und Übersetzungen.",
+ card:null, reward:"random",
+ rules:[
+  {"h": "🎯 Klassenarbeit 2 · 16.12.", "t": "Aus der Checkliste: <i>„Ich kann das going to future bilden und verwenden.“</i> Nachlesen: Grammar File GF 2, Lehrbuch S. 192. In dieser Quest bildest du meist <b>ganze Sätze</b> – so wie in der Klassenarbeit. Die Grundlagen übst du in Quest 24 und 25.", "ex": ""},
+  {"h": "Bildung", "table": [["I", "am ('m) going to + Grundform"], ["he / she / it", "is ('s) going to + Grundform"], ["we / you / they", "are ('re) going to + Grundform"]], "ex": "We're going to visit the London Eye on Saturday."},
+  {"h": "Verneinung und Frage", "table": [["Verneinung", "I'm not / she isn't / we aren't going to …"], ["Ja/Nein-Frage", "Are you going to …? – Yes, I am. / No, I'm not."], ["Fragewort", "Where are you going to stay?"]], "ex": "Lily isn't going to take a cab."},
+  {"h": "Wann benutzt man going to?", "t": "1. <b>Pläne</b>: was man schon vorhat (Wochenende, Ausflug nach London). 2. <b>Vorhersagen</b>, wenn man schon sieht, dass etwas gleich passiert.", "ex": "Look at the sky! It's going to rain."},
+  {"h": "Typische Fehler", "t": "<s>I going to</s> → I'm going to (das <b>be</b> fehlt nie!) · <s>going to visits / visiting</s> → going to <b>visit</b> (immer Grundform) · Kurz- und Langformen zählen beide als richtig.", "ex": ""},
+ ],
+ ex:[
+  {"type": "fill", "q": "Bilde einen ganzen Satz mit going to: I / visit / the Tower of London", "c": ["I am going to visit the Tower of London.", "I'm going to visit the Tower of London."]},
+  {"type": "fill", "q": "Bilde einen ganzen Satz mit going to: Ruby / take / the Tube to Covent Garden", "c": ["Ruby is going to take the Tube to Covent Garden.", "Ruby's going to take the Tube to Covent Garden."]},
+  {"type": "fill", "q": "Bilde einen ganzen Satz mit going to: we / have / a picnic in the park", "c": ["We are going to have a picnic in the park.", "We're going to have a picnic in the park."]},
+  {"type": "fill", "q": "Bilde einen ganzen Satz mit going to: my parents / book / a guided tour", "c": ["My parents are going to book a guided tour."]},
+  {"type": "fill", "q": "Bilde einen ganzen Satz mit going to: Ty and Karam / explore / the market", "c": ["Ty and Karam are going to explore the market."]},
+  {"type": "fill", "q": "Bilde einen ganzen Satz mit going to: I / not / waste / my pocket money", "c": ["I am not going to waste my pocket money.", "I'm not going to waste my pocket money."]},
+  {"type": "fill", "q": "Bilde einen ganzen Satz mit going to: Lily / not / take / a cab", "c": ["Lily is not going to take a cab.", "Lily's not going to take a cab.", "Lily isn't going to take a cab."], "hint": "Ein Taxi ist zu teuer."},
+  {"type": "fill", "q": "Bilde einen ganzen Satz mit going to: we / not / go / to the zoo", "c": ["We are not going to go to the zoo.", "We're not going to go to the zoo.", "We aren't going to go to the zoo."]},
+  {"type": "fill", "q": "Bilde die Frage mit going to: you / visit / Big Ben?", "c": ["Are you going to visit Big Ben?"]},
+  {"type": "fill", "q": "Bilde die Frage mit going to: Where / you / stay / in London?", "c": ["Where are you going to stay in London?"]},
+  {"type": "fill", "q": "Bilde die Frage mit going to: What / Ryan / buy / at the market?", "c": ["What is Ryan going to buy at the market?", "What's Ryan going to buy at the market?"]},
+  {"type": "fill", "q": "Bilde die Frage mit going to: When / the guided tour / start?", "c": ["When is the guided tour going to start?"]},
+  {"type": "mc", "q": "„Are you going to cross the bridge?“ – „Yes, ___“", "opts": ["I am.", "I'm.", "I do.", "I going."], "c": 0, "hint": "In der Kurzantwort mit Yes gibt es keine Kurzform."},
+  {"type": "fill", "q": "„Is Lily going to take the bus?“ – „No, ___“", "c": ["she isn't.", "she is not.", "she's not."]},
+  {"type": "fill", "q": "„Are the boys going to visit the castle?“ – „Yes, ___“", "c": ["they are."]},
+  {"type": "mc", "q": "Look at the sky! It's so dark. ___", "opts": ["It's going to rain.", "It rains.", "It rained.", "It's going to rains."], "c": 0},
+  {"type": "fill", "q": "Careful, Sherlock! The water is deep. You ___ (fall) in!", "c": ["are going to fall", "'re going to fall"]},
+  {"type": "fill", "q": "Look at Ruby's face! She ___ (scream).", "c": ["is going to scream", "'s going to scream"]},
+  {"type": "mc", "q": "Welcher Satz ist eine VORHERSAGE (man sieht schon, was gleich passiert)?", "opts": ["The bus is so full – it's going to be late.", "I'm going to visit my grandma next week.", "We're going to book a tour.", "Are you going to come with us?"], "c": 0},
+  {"type": "fill", "q": "Übersetze (going to): Wir werden am Samstag das London Eye besuchen.", "c": ["We are going to visit the London Eye on Saturday.", "On Saturday we are going to visit the London Eye.", "We're going to visit the London Eye on Saturday.", "On Saturday we're going to visit the London Eye."], "hint": "Tipp: am Samstag = on Saturday, besuchen = visit"},
+  {"type": "fill", "q": "Übersetze (going to): Ich werde nicht mit dem Taxi fahren.", "c": ["I am not going to take a cab.", "I am not going to take a taxi.", "I am not going to go by cab.", "I am not going to go by taxi.", "I'm not going to take a cab.", "I'm not going to take a taxi.", "I'm not going to go by cab.", "I'm not going to go by taxi."], "hint": "Tipp: mit dem Taxi fahren = take a cab"},
+  {"type": "fill", "q": "Übersetze (going to): Was wirst du in London machen?", "c": ["What are you going to do in London?"], "hint": "Tipp: machen = do"},
+  {"type": "fill", "q": "Übersetze (going to): Es wird gleich regnen!", "c": ["It is going to rain!", "It's going to rain!"], "hint": "Tipp: regnen = rain"},
+  {"type": "fill", "q": "Finde den Fehler: „I going to visit the museum.“ Richtig ist:", "c": ["I am going to visit the museum.", "I'm going to visit the museum."]},
+  {"type": "fill", "q": "Finde den Fehler: „Are you going to visits the Tower?“ Richtig ist:", "c": ["Are you going to visit the Tower?"]},
+  {"type": "fill", "q": "Finde den Fehler: „She isn't going to takes the bus.“ Richtig ist:", "c": ["She is not going to take the bus.", "She's not going to take the bus.", "She isn't going to take the bus."]},
+  {"type": "mc", "q": "Wofür benutzt man going to?", "opts": ["Für Pläne und für Vorhersagen, wenn man schon etwas sieht", "Für Dinge, die gestern passiert sind", "Für Gewohnheiten (jeden Tag)", "Nur für Fragen"], "c": 0},
+  {"type": "order", "q": "Baue den Satz:", "words": ["Next", "weekend", "we're", "going", "to", "explore", "Greenwich."], "c": "Next weekend we're going to explore Greenwich."},
+  {"type": "order", "q": "Baue die Frage:", "words": ["Are", "you", "going", "to", "buy", "a", "ticket?"], "c": "Are you going to buy a ticket?"},
+  {"type": "order", "q": "Baue den Satz:", "words": ["It", "isn't", "going", "to", "be", "cheap."], "c": "It isn't going to be cheap."}
+ ]
+},
+{
+ id:"q32", num:"QUEST 32 · Orthanc (Klassenarbeit 2, Klasse 6)", title:"Vergleiche: Klassenarbeits-Training",
+ desc:"Adjektive steigern und vergleichen in ganzen Sätzen: than, the …-est, more/most, good/bad, as … as – plus die Sonderregel (simpler, cleverer) und than oder then.",
+ card:null, reward:"random",
+ rules:[
+  {"h": "🎯 Klassenarbeit 2 · 16.12.", "t": "Aus der Checkliste: <i>„Ich weiß, wie Adjektive gesteigert werden und kann mit ihnen Vergleiche ziehen.“</i> Nachlesen: Grammar File GF 3a + b, Lehrbuch S. 192/193. Hier bildest du meist <b>ganze Sätze</b>. Die Formen einzeln übst du in Quest 26 und 27.", "ex": ""},
+  {"h": "Kurze Adjektive: -er / -est", "table": [["tall", "taller", "the tallest"], ["nice", "nicer", "the nicest"], ["heavy", "heavier", "the heaviest"], ["hot", "hotter", "the hottest"]], "ex": "The Shard is taller than Big Ben."},
+  {"h": "Lange Adjektive: more / most", "table": [["expensive", "more expensive", "the most expensive"], ["beautiful", "more beautiful", "the most beautiful"], ["famous", "more famous", "the most famous"]], "ex": "A cab is more expensive than the Tube."},
+  {"h": "Unregelmäßig", "table": [["good", "better", "the best"], ["bad", "worse", "the worst"]], "ex": "Ruby is the best swimmer in our class."},
+  {"h": "Vergleiche bilden", "table": [["größer als", "bigger <b>than</b>"], ["der/die/das größte", "<b>the</b> biggest"], ["genauso groß wie", "<b>as</b> big <b>as</b>"], ["nicht so groß wie", "<b>not as</b> big <b>as</b>"]], "ex": "The bus isn't as fast as the Tube."},
+  {"h": "! Sonderregel: zweisilbig auf -le, -ow, -er", "t": "Diese Adjektive werden trotz zwei Silben mit <b>-er/-est</b> gesteigert (Grammar File S. 193): <b>simple</b> (einfach) – simpler – the simplest (das -e am Ende fällt weg), <b>narrow</b> (eng, schmal) – narrower – the narrowest, <b>clever</b> (klug, schlau) – cleverer – the cleverest. Ausnahme bei -y: <b>shy</b> – shyer – the shyest (das y bleibt).", "ex": "This exercise is simpler than the last one."},
+  {"h": "! than oder then?", "table": [["than", "als (bei Vergleichen)", "I'm faster <b>than</b> you."], ["then", "dann", "First we met our friends, <b>then</b> we went to the Tower."]], "ex": ""},
+  {"h": "Typische Fehler", "t": "Nie doppelt steigern: <s>more cheaper</s>, <s>most best</s>. Bei Vergleichen heißt es <b>than</b>, nicht <s>as</s> oder <s>then</s>; bei gleich groß <b>as … as</b>, nicht <s>as … than</s>.", "ex": ""},
+ ],
+ ex:[
+  {"type": "fill", "q": "Bilde einen Vergleich mit than: The Shard / tall / Big Ben", "c": ["The Shard is taller than Big Ben."]},
+  {"type": "fill", "q": "Bilde einen Vergleich mit than: A cab / expensive / the Tube", "c": ["A cab is more expensive than the Tube."]},
+  {"type": "fill", "q": "Bilde einen Vergleich mit than: The Tube / fast / the bus", "c": ["The Tube is faster than the bus."]},
+  {"type": "fill", "q": "Bilde einen Vergleich mit than: My bag / heavy / your bag", "c": ["My bag is heavier than your bag."]},
+  {"type": "fill", "q": "Bilde einen Vergleich mit than: Today / hot / yesterday", "c": ["Today is hotter than yesterday.", "It is hotter today than yesterday.", "It's hotter today than yesterday."]},
+  {"type": "fill", "q": "Bilde einen Vergleich mit than: The film / good / the book", "c": ["The film is better than the book."]},
+  {"type": "fill", "q": "Bilde einen Satz mit dem Superlativ: The Shard / tall / building in London", "c": ["The Shard is the tallest building in London."]},
+  {"type": "fill", "q": "Bilde einen Satz mit dem Superlativ: This / exciting / day of the trip", "c": ["This is the most exciting day of the trip."]},
+  {"type": "fill", "q": "Bilde einen Satz mit dem Superlativ: Sherlock / cute / dog in the world", "c": ["Sherlock is the cutest dog in the world."]},
+  {"type": "fill", "q": "Bilde einen Satz mit dem Superlativ: That / bad / pizza in London", "c": ["That is the worst pizza in London.", "That's the worst pizza in London."]},
+  {"type": "fill", "q": "Bilde einen Satz mit dem Superlativ: Ruby / good / swimmer in our class", "c": ["Ruby is the best swimmer in our class.", "Ruby's the best swimmer in our class."]},
+  {"type": "fill", "q": "Übersetze: Mein Bruder ist so groß wie ich.", "c": ["My brother is as tall as me.", "My brother is as tall as I am.", "My brother is as tall as I."], "hint": "Tipp: groß (Körpergröße) = tall"},
+  {"type": "fill", "q": "Übersetze: Der Bus ist nicht so schnell wie die U-Bahn.", "c": ["The bus is not as fast as the Tube.", "The bus is not as fast as the underground.", "The bus isn't as fast as the Tube.", "The bus isn't as fast as the underground."], "hint": "Tipp: U-Bahn = the Tube"},
+  {"type": "mc", "q": "The museum was ___ the castle. (genauso interessant wie)", "opts": ["as interesting as", "as interesting than", "more interesting as", "so interesting like"], "c": 0},
+  {"type": "fill", "q": "Übersetze: London ist größer als Berlin.", "c": ["London is bigger than Berlin.", "London is larger than Berlin."], "hint": "Tipp: groß = big"},
+  {"type": "fill", "q": "Übersetze: Das ist die schönste Brücke in London.", "c": ["This is the most beautiful bridge in London.", "That is the most beautiful bridge in London.", "This is the nicest bridge in London.", "That is the nicest bridge in London.", "That's the most beautiful bridge in London.", "That's the nicest bridge in London."], "hint": "Tipp: schön = beautiful, Brücke = bridge"},
+  {"type": "fill", "q": "Übersetze: Die Tickets sind online billiger.", "c": ["The tickets are cheaper online.", "Tickets are cheaper online.", "The tickets are cheaper on the internet."], "hint": "Tipp: billig = cheap, online = online"},
+  {"type": "mc", "q": "Komparativ von „dirty“:", "opts": ["dirtier", "more dirty", "dirtyer", "dirtiest"], "c": 0},
+  {"type": "mc", "q": "Superlativ von „spooky“:", "opts": ["the spookiest", "the spookyest", "the most spookiest", "spookier"], "c": 0, "hint": "Endet das Adjektiv auf Konsonant + y, wird das y zu i."},
+  {"type": "mc", "q": "Komparativ von „famous“:", "opts": ["more famous", "famouser", "most famous", "more famouser"], "c": 0},
+  {"type": "mc", "q": "Superlativ von „relaxing“:", "opts": ["the most relaxing", "the relaxingest", "more relaxing", "the most relaxingest"], "c": 0},
+  {"type": "fill", "q": "Komparativ von „wet“:", "c": ["wetter"]},
+  {"type": "fill", "q": "Superlativ von „muddy“:", "c": ["the muddiest", "muddiest"]},
+  {"type": "fill", "q": "Finde den Fehler: „The Tube is more cheaper than a cab.“ Richtig ist:", "c": ["The Tube is cheaper than a cab."]},
+  {"type": "fill", "q": "Finde den Fehler: „This is the most good museum.“ Richtig ist:", "c": ["This is the best museum."]},
+  {"type": "fill", "q": "Finde den Fehler: „My room is dirtyer than your room.“ Richtig ist:", "c": ["My room is dirtier than your room."]},
+  {"type": "fill", "q": "Finde den Fehler: „Ruby is as tall than Lily.“ Richtig ist:", "c": ["Ruby is as tall as Lily.", "Ruby's as tall as Lily."]},
+  {"type": "fill", "q": "Komparativ von „clever“ (klug, schlau):", "c": ["cleverer"]},
+  {"type": "fill", "q": "Superlativ von „narrow“ (eng, schmal):", "c": ["the narrowest", "narrowest"]},
+  {"type": "fill", "q": "This exercise is ___ (simple) than the last one.", "c": ["simpler"]},
+  {"type": "mc", "q": "Komparativ von „shy“ (schüchtern):", "opts": ["shyer", "shyier", "more shyer", "shyest"], "c": 0},
+  {"type": "mc", "q": "Ruby is faster ___ Lily.", "opts": ["than", "then", "as", "that"], "c": 0, "hint": "„als“ bei Vergleichen oder „dann“?"},
+  {"type": "mc", "q": "First we visited the Tower, ___ we had fish and chips.", "opts": ["then", "than", "as", "that"], "c": 0, "hint": "„als“ bei Vergleichen oder „dann“?"},
+  {"type": "order", "q": "Baue den Satz:", "words": ["The", "Tower", "is", "older", "than", "the", "London", "Eye."], "c": "The Tower is older than the London Eye."},
+  {"type": "order", "q": "Baue den Satz:", "words": ["This", "is", "the", "most", "expensive", "shop", "in", "the", "street."], "c": "This is the most expensive shop in the street."},
+  {"type": "order", "q": "Baue den Satz:", "words": ["Greenwich", "isn't", "as", "busy", "as", "central", "London."], "c": "Greenwich isn't as busy as central London."}
+ ]
+},
+{
+ id:"q33", num:"QUEST 33 · Das Schwarze Tor (Klassenarbeit 2, Klasse 6)", title:"Generalprobe: alle Themen gemischt",
+ desc:"Simple past, going to und Steigerung durcheinander – wie in der Klassenarbeit am 16.12. Zum Schluss spielen!",
+ card:null, reward:"random",
+ rules:[
+  {"h": "🎯 Generalprobe für den 16.12.", "t": "Alle drei Grammatik-Themen der Checkliste <b>bunt gemischt</b>: simple past (regelmäßig/unregelmäßig), going to future und Steigerung/Vergleiche. Bei jeder Aufgabe musst du zuerst entscheiden, was gebraucht wird – genau wie in der Klassenarbeit. Mach diese Quest zum Schluss, wenn du Quest 30–32 geschafft hast.", "ex": ""},
+  {"h": "Woran erkenne ich, was gefragt ist?", "table": [["yesterday, last week, … ago, in 1952", "simple past (-ed oder unregelmäßig)"], ["tomorrow, next week, Look …!", "going to + Grundform"], ["than, the …-est, as … as", "Steigerung / Vergleich"]], "ex": "Two days ago we visited the cathedral. – Next Saturday I'm going to visit my cousins."},
+  {"h": "Die häufigsten Fehler", "t": "<s>goed / buyed</s> → went / bought · <s>I going to</s> → I'm going to · <s>more cheaper</s> → cheaper · <s>more clever</s> → cleverer · <s>higher then</s> → higher <b>than</b> (then = dann)", "ex": ""},
+ ],
+ ex:[
+  {"type": "fill", "q": "Yesterday we ___ (walk) along the river.", "c": ["walked"]},
+  {"type": "fill", "q": "Tomorrow we ___ (visit) the Tower. (going to)", "c": ["are going to visit", "'re going to visit"]},
+  {"type": "fill", "q": "The Shard is ___ (high) than the London Eye.", "c": ["higher"]},
+  {"type": "fill", "q": "Last week Karam ___ (lose) his ticket.", "c": ["lost"]},
+  {"type": "fill", "q": "Look at Sherlock! He ___ (jump) into the river! (going to)", "c": ["is going to jump", "'s going to jump"]},
+  {"type": "fill", "q": "This is ___ (good) fish and chips in London!", "c": ["the best"]},
+  {"type": "mc", "q": "Ryan ___ a rat in the dungeon and screamed.", "opts": ["saw", "seed", "seen", "sees"], "c": 0},
+  {"type": "fill", "q": "We ___ (not/take) a cab tomorrow – it's too expensive. (going to)", "c": ["are not going to take", "aren't going to take", "'re not going to take"]},
+  {"type": "fill", "q": "Tower Bridge is ___ (old) than the London Eye.", "c": ["older"]},
+  {"type": "fill", "q": "Ruby ___ (try) on a silver bracelet at the market.", "c": ["tried"]},
+  {"type": "mc", "q": "Welche Form brauchst du? „Next Saturday I ___ my cousins in Greenwich.“", "opts": ["am going to visit", "visited", "visits", "am visit"], "c": 0},
+  {"type": "mc", "q": "Welche Form brauchst du? „Two days ago we ___ the cathedral.“", "opts": ["visited", "are going to visit", "visit", "visitted"], "c": 0},
+  {"type": "fill", "q": "The ghost story was ___ (spooky) story of the evening.", "c": ["the spookiest"]},
+  {"type": "fill", "q": "When ___ (you/come) back from London? (going to, Frage)", "c": ["are you going to come"]},
+  {"type": "fill", "q": "Ty ___ (feed) the ravens, but that isn't allowed!", "c": ["fed"]},
+  {"type": "fill", "q": "Big Ben isn't as ___ (tall) as the Shard.", "c": ["tall"]},
+  {"type": "fill", "q": "Übersetze: Gestern haben wir ein Stück Silber im Schlamm gefunden.", "c": ["Yesterday we found a piece of silver in the mud.", "We found a piece of silver in the mud yesterday."], "hint": "Tipp: Stück = piece, Silber = silver, Schlamm = mud, finden = find"},
+  {"type": "fill", "q": "Übersetze (going to): Ich werde den Bus nehmen.", "c": ["I am going to take the bus.", "I'm going to take the bus."], "hint": "Tipp: nehmen = take"},
+  {"type": "fill", "q": "Übersetze: Die U-Bahn ist billiger als ein Taxi.", "c": ["The Tube is cheaper than a cab.", "The Tube is cheaper than a taxi.", "The underground is cheaper than a cab.", "The underground is cheaper than a taxi."], "hint": "Tipp: U-Bahn = the Tube, Taxi = cab, billig = cheap"},
+  {"type": "fill", "q": "Finde die Fehler: „We buyed a map and goed to the Tower.“ Richtig ist:", "c": ["We bought a map and went to the Tower."]},
+  {"type": "fill", "q": "Finde den Fehler: „I'm going to visiting the cathedral.“ Richtig ist:", "c": ["I am going to visit the cathedral.", "I'm going to visit the cathedral."]},
+  {"type": "fill", "q": "Finde den Fehler: „The Tube is more fast than the bus.“ Richtig ist:", "c": ["The Tube is faster than the bus."]},
+  {"type": "fill", "q": "The bracelet ___ (fall) into the river.", "c": ["fell"]},
+  {"type": "fill", "q": "The driver ___ (stop) the bus opposite the museum.", "c": ["stopped"]},
+  {"type": "mc", "q": "„Are you going to cross the street here?“ – „No, ___“", "opts": ["I'm not.", "I don't.", "I amn't.", "I not going."], "c": 0},
+  {"type": "mc", "q": "Welcher Satz ist richtig?", "opts": ["Ryan is the funniest boy in our class.", "Ryan is the most funny boy in our class.", "Ryan is the funnyest boy in our class.", "Ryan is funniest boy in our class."], "c": 0},
+  {"type": "mc", "q": "Welcher Satz ist richtig?", "opts": ["Did you saw the ravens?", "Did you see the ravens?", "Do you saw the ravens?", "Did you seen the ravens?"], "c": 1},
+  {"type": "fill", "q": "The new bridge is ___ (narrow) than the old one.", "c": ["narrower"], "hint": "narrow = eng, schmal"},
+  {"type": "fill", "q": "Ryan is ___ (clever) boy in our class.", "c": ["the cleverest"]},
+  {"type": "mc", "q": "We went to the Tower and ___ we took the Tube home.", "opts": ["then", "than", "as", "that"], "c": 0},
+  {"type": "fill", "q": "Finde den Fehler: „The Shard is higher then the London Eye.“ Richtig ist:", "c": ["The Shard is higher than the London Eye."]},
+  {"type": "order", "q": "Baue den Satz:", "words": ["Last", "year", "we", "went", "to", "London", "by", "train."], "c": "Last year we went to London by train."},
+  {"type": "order", "q": "Baue den Satz:", "words": ["We're", "going", "to", "explore", "the", "oldest", "part", "of", "the", "city."], "c": "We're going to explore the oldest part of the city."},
+  {"type": "order", "q": "Baue die Frage:", "words": ["Was", "the", "dungeon", "darker", "than", "the", "prison?"], "c": "Was the dungeon darker than the prison?"}
+ ]
 }
 ];
 
@@ -1816,6 +2110,11 @@ const TOPICS = {
  q26:["Komparativ (-er)", "Superlativ (-est)", "Komparativ (-er)", "Superlativ (-est)", "Regel: stummes -e", "Regel: stummes -e", "Regel: y → i", "Regel: y → i", "Regel: y → i", "Regel: Konsonant verdoppeln", "Regel: Konsonant verdoppeln", "Regel: Konsonant verdoppeln", "Regel: stummes -e", "Regel: y → i", "Regel: Konsonant verdoppeln", "Regel: Konsonant verdoppeln", "Regel: Konsonant verdoppeln", "Vergleichen mit than", "Komparativ oder Superlativ?", "Komparativ oder Superlativ?", "Im Satz anwenden", "Im Satz anwenden", "Im Satz anwenden", "Im Satz anwenden", "Im Satz anwenden", "Im Satz anwenden", "Typische Fehler", "Im Satz anwenden", "Im Satz anwenden", "Im Satz anwenden"],
  q27:["Komparativ mit more", "Superlativ mit most", "Komparativ mit more", "Superlativ mit most", "Unregelmäßig: good / bad", "Unregelmäßig: good / bad", "Unregelmäßig: good / bad", "Unregelmäßig: good / bad", "Komparativ mit more", "Komparativ mit more", "-er oder more?", "-er oder more?", "-er oder more?", "Im Satz anwenden", "Im Satz anwenden", "Im Satz anwenden", "Im Satz anwenden", "Im Satz anwenden", "Im Satz anwenden", "(not) as … as", "(not) as … as", "(not) as … as", "(not) as … as", "Typische Fehler", "Typische Fehler", "Typische Fehler", "Im Satz anwenden", "(not) as … as", "Im Satz anwenden", "Im Satz anwenden"],
  q28:["going to (gemischt)", "Steigerung (gemischt)", "going to (gemischt)", "Steigerung (gemischt)", "going to (gemischt)", "Steigerung (gemischt)", "going to (gemischt)", "Steigerung (gemischt)", "Steigerung (gemischt)", "going to (gemischt)", "Steigerung (gemischt)", "going to (gemischt)", "going to (gemischt)", "Steigerung (gemischt)", "going to (gemischt)", "Steigerung (gemischt)", "Steigerung (gemischt)", "going to (gemischt)", "Was wird gebraucht?", "Was wird gebraucht?", "Fehler finden (gemischt)", "Fehler finden (gemischt)", "Fehler finden (gemischt)", "Fehler finden (gemischt)", "Kombinieren", "Kombinieren", "Steigerung (gemischt)", "going to (gemischt)", "Kombinieren", "Kombinieren"],
+ q29:["Verbliste: zwei Formen möglich", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: zwei Formen möglich", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: simple past = Grundform", "Verbliste: simple past = Grundform", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: simple past = Grundform", "Verbliste: eigene simple-past-Form", "Verbliste: simple past = Grundform", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: zwei Formen möglich", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: simple past = Grundform", "Verbliste: simple past = Grundform", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: simple past = Grundform", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: zwei Formen möglich", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form", "Verbliste: eigene simple-past-Form"],
+ q30:["Simple Past: regelmäßig/unregelmäßig erkennen", "Simple Past: regelmäßig/unregelmäßig erkennen", "Simple Past: regelmäßig/unregelmäßig erkennen", "Simple Past: regelmäßig/unregelmäßig erkennen", "Simple Past: -ed-Schreibregeln", "Simple Past: -ed-Schreibregeln", "Simple Past: -ed-Schreibregeln", "Simple Past: -ed-Schreibregeln", "Simple Past: -ed-Schreibregeln", "Simple Past: -ed-Schreibregeln", "Simple Past: -ed-Schreibregeln", "Simple Past: Aussprache von -ed", "Simple Past: Aussprache von -ed", "Simple Past: Aussprache von -ed", "Simple Past: Aussprache von -ed", "Simple Past: unregelmäßige Formen", "Simple Past: unregelmäßige Formen", "Simple Past: unregelmäßige Formen", "Simple Past: unregelmäßige Formen", "Simple Past: im Satz (gemischt)", "Simple Past: im Satz (gemischt)", "Simple Past: im Satz (gemischt)", "Simple Past: im Satz (gemischt)", "Simple Past: im Satz (gemischt)", "Simple Past: im Satz (gemischt)", "Simple Past: im Satz (gemischt)", "Simple Past: im Satz (gemischt)", "Simple Past: did + Grundform", "Simple Past: did + Grundform", "Simple Past: did + Grundform", "Simple Past: wasn't / weren't", "Simple Past: wasn't / weren't", "Simple Past: wasn't / weren't", "Simple Past: wasn't / weren't", "Simple Past: Fehler finden", "Simple Past: Fehler finden", "Simple Past: Satzbau", "Simple Past: Satzbau"],
+ q31:["going to: Sätze bilden", "going to: Sätze bilden", "going to: Sätze bilden", "going to: Sätze bilden", "going to: Sätze bilden", "going to: Verneinung", "going to: Verneinung", "going to: Verneinung", "going to: Fragen", "going to: Fragen", "going to: Fragen", "going to: Fragen", "going to: Kurzantworten", "going to: Kurzantworten", "going to: Kurzantworten", "going to: Vorhersage", "going to: Vorhersage", "going to: Vorhersage", "going to: Vorhersage", "going to: Übersetzen", "going to: Übersetzen", "going to: Übersetzen", "going to: Übersetzen", "going to: Fehler finden", "going to: Fehler finden", "going to: Fehler finden", "going to: Sätze bilden", "going to: Satzbau", "going to: Satzbau", "going to: Satzbau"],
+ q32:["Vergleiche: Komparativ + than", "Vergleiche: Komparativ + than", "Vergleiche: Komparativ + than", "Vergleiche: Komparativ + than", "Vergleiche: Komparativ + than", "Vergleiche: Komparativ + than", "Vergleiche: Superlativ", "Vergleiche: Superlativ", "Vergleiche: Superlativ", "Vergleiche: Superlativ", "Vergleiche: Superlativ", "Vergleiche: as … as", "Vergleiche: as … as", "Vergleiche: as … as", "Vergleiche: Übersetzen", "Vergleiche: Übersetzen", "Vergleiche: Übersetzen", "Vergleiche: Steigerungsformen", "Vergleiche: Steigerungsformen", "Vergleiche: Steigerungsformen", "Vergleiche: Steigerungsformen", "Vergleiche: Steigerungsformen", "Vergleiche: Steigerungsformen", "Vergleiche: Fehler finden", "Vergleiche: Fehler finden", "Vergleiche: Fehler finden", "Vergleiche: Fehler finden", "Vergleiche: Sonderregel -le/-ow/-er, shy", "Vergleiche: Sonderregel -le/-ow/-er, shy", "Vergleiche: Sonderregel -le/-ow/-er, shy", "Vergleiche: Sonderregel -le/-ow/-er, shy", "Vergleiche: than oder then?", "Vergleiche: than oder then?", "Vergleiche: Satzbau", "Vergleiche: Satzbau", "Vergleiche: Satzbau"],
+ q33:["KA2 gemischt: simple past", "KA2 gemischt: going to", "KA2 gemischt: Steigerung", "KA2 gemischt: simple past", "KA2 gemischt: going to", "KA2 gemischt: Steigerung", "KA2 gemischt: simple past", "KA2 gemischt: going to", "KA2 gemischt: Steigerung", "KA2 gemischt: simple past", "KA2 gemischt: Zeitform wählen", "KA2 gemischt: Zeitform wählen", "KA2 gemischt: Steigerung", "KA2 gemischt: going to", "KA2 gemischt: simple past", "KA2 gemischt: Steigerung", "KA2 gemischt: simple past", "KA2 gemischt: going to", "KA2 gemischt: Steigerung", "KA2 gemischt: simple past", "KA2 gemischt: going to", "KA2 gemischt: Steigerung", "KA2 gemischt: simple past", "KA2 gemischt: simple past", "KA2 gemischt: going to", "KA2 gemischt: Steigerung", "KA2 gemischt: simple past", "KA2 gemischt: Steigerung", "KA2 gemischt: Steigerung", "KA2 gemischt: than oder then?", "KA2 gemischt: than oder then?", "KA2 gemischt: simple past", "KA2 gemischt: Zeitform wählen", "KA2 gemischt: Steigerung"],
 };
 
 let S = {xp:0, done:{}, best:{}, cards:[], stats:{}, extras:[], review:{}, qfinds:{}, tts:{auto:"after", slow:false}};
@@ -2221,7 +2520,9 @@ function showHome(){
   };
   const DEEP = ["q13","q14","q15","q16","q17","q18","q19","q20","q21","q22","q23"];
   const UNIT2 = ["q24","q25","q26","q27","q28"];
-  const grammar = QUESTS.map((q,i)=>({q,i})).filter(x=>x.q.id[0]==="q" && !DEEP.includes(x.q.id) && !UNIT2.includes(x.q.id));
+  const KA2 = ["q30","q31","q32","q33"];   /* Klassenarbeit 2 (16.12.2026) – eigener Abschnitt */
+  const grammar = QUESTS.map((q,i)=>({q,i})).filter(x=>x.q.id[0]==="q" && !DEEP.includes(x.q.id) && !UNIT2.includes(x.q.id) && !KA2.includes(x.q.id));
+  const ka2     = QUESTS.map((q,i)=>({q,i})).filter(x=>KA2.includes(x.q.id));
   const unit2   = QUESTS.map((q,i)=>({q,i})).filter(x=>UNIT2.includes(x.q.id));
   const vocab   = QUESTS.map((q,i)=>({q,i})).filter(x=>x.q.id[0]==="v");
   const deep    = QUESTS.map((q,i)=>({q,i})).filter(x=>DEEP.includes(x.q.id));
@@ -2241,6 +2542,9 @@ function showHome(){
       ${TTS.ok ? `<button class="btn ghost" onclick="showTtsPage()">🔊 Aussprache</button>` : ""}
     </div>
     ${dueBlock}
+    <div class="sectionTitle" style="margin-top:20px">🎯 Klassenarbeit 2 · Mittwoch, 16.12.</div>
+    <div class="hint-sm">Nach der Checkliste: simple past (regelmäßig/unregelmäßig), going to future und Steigerung/Vergleiche – in der Reihenfolge 30 → 31 → 32 spielen, zum Schluss die Generalprobe 33. Grundlagen: Quest 24–28 (Unit 2) und Quest 29 (deine angekreuzten Verben). Vokabeln: Mittelerde-Reise › Einstellungen › „🎯 Klassenarbeit 2“.</div>
+    <div class="grid">${ka2.map(x=>tile(x.q,x.i)).join("")}</div>
     <div class="sectionTitle" style="margin-top:20px">⚔️ Grammatik-Quests</div>
     <div class="grid">${grammar.map(x=>tile(x.q,x.i)).join("")}</div>
     <div class="sectionTitle" style="margin-top:20px">🧙 Vokabel-Quests</div>
@@ -2333,6 +2637,14 @@ function renderExercise(){
     body = `<input class="fillIn" id="fillInput" autocomplete="off" autocapitalize="off" placeholder="Deine Antwort …"
       onkeydown="if(event.key==='Enter')checkFill()">
       <div class="btnRow"><button class="btn" onclick="checkFill()">Prüfen ✔</button></div>`;
+  } else if(ex.type==="forms"){
+    /* Verbformen: eine Form ist vorgegeben (ex.g), die beiden anderen werden getippt */
+    const lab = ["Grundform","simple past","past participle"], cols = [0,1,2].slice(0, ex.n||3);
+    body = `<div class="formGrid" style="grid-template-columns:repeat(${cols.length},1fr)">${cols.map(k=> k===ex.g
+      ? `<div class="formCell"><div class="formLab">${lab[k]}</div><div class="formGiven">${esc(ex.f[k][0])}</div></div>`
+      : `<div class="formCell"><div class="formLab">${lab[k]}</div><input class="fillIn formIn" id="fi${k}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="…"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();formsEnter(${k});}"></div>`).join("")}</div>
+      <div class="btnRow"><button class="btn" onclick="checkForms()">Prüfen ✔</button></div>`;
   } else if(ex.type==="order"){
     body = `<div class="chipRow" id="built"></div>
       <div class="chipPool" id="pool">${shuffled(ex.words.map((w,i)=>({w,i}))).map(x=>
@@ -2342,7 +2654,7 @@ function renderExercise(){
         <button class="btn ghost" onclick="resetOrder()">Zurücksetzen ↺</button>
       </div>`;
   }
-  const typeName = {mc:"MULTIPLE CHOICE", fill:"FILL IN THE BLANK", order:"WORT-BAUSTELLE"}[ex.type];
+  const typeName = {mc:"MULTIPLE CHOICE", fill:"FILL IN THE BLANK", order:"WORT-BAUSTELLE", forms:"VERBFORMEN"}[ex.type];
   app.innerHTML = headerHTML() + `
    <div class="exWrap">
     <div class="topRow">
@@ -2362,7 +2674,7 @@ function renderExercise(){
       </div>
     </div>
    </div>`;
-  const inp=document.getElementById("fillInput"); if(inp) inp.focus();
+  const inp=document.getElementById("fillInput") || document.querySelector(".formIn"); if(inp) inp.focus();
   window.scrollTo(0,0);
   autoSpeak("question", ex);
 }
@@ -2424,6 +2736,27 @@ function checkFill(){
   if(!v) return;
   const ok = ex.c.some(a=>norm(a)===v);
   resolve(ok, ex.c[0]);
+}
+/* Verbformen-Aufgabe (Quest 29): richtig nur, wenn beide getippten Formen stimmen.
+   Schrägstrich/Komma zwischen zwei Formen (burnt/burned, was/were) ist egal. */
+function formNorm(s){ return norm(String(s)).replace(/\s*[\/,]\s*/g,"/"); }
+function formsEnter(k){
+  const ins=[...document.querySelectorAll(".formIn")];
+  const i=ins.findIndex(x=>x.id==="fi"+k);
+  const next=ins.slice(i+1).find(x=>!x.value.trim());
+  if(next) next.focus(); else checkForms();
+}
+function checkForms(){
+  if(run.answered) return;
+  const ex = currentEx();
+  const ins=[...document.querySelectorAll(".formIn")];
+  if(ins.some(x=>!x.value.trim())){ const e=ins.find(x=>!x.value.trim()); e.focus(); return; }
+  let ok=true;
+  ins.forEach(x=>{
+    const k=+x.id.slice(2), good=ex.f[k].map(formNorm).includes(formNorm(x.value));
+    x.classList.add(good?"correct":"wrong"); x.disabled=true; if(!good) ok=false;
+  });
+  resolve(ok, ex.f.slice(0, ex.n||3).map(a=>a[0]).join(" – "));
 }
 function pickChip(btn){
   if(run.answered) return;
