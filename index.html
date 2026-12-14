@@ -58,7 +58,6 @@
     border:1px solid rgba(217,168,60,.35);border-radius:14px;padding:16px;cursor:pointer;
     transition:transform .15s, border-color .15s;box-shadow:var(--shadow);position:relative;overflow:hidden
   }
-  .quest:hover{transform:translateY(-3px);border-color:var(--gold)}
   .quest .q-num{font-family:'Cinzel',serif;color:var(--gold);font-size:12px;letter-spacing:2px}
   .quest h3{font-family:'Cinzel',serif;font-size:17px;margin:6px 0 8px;color:var(--parchment)}
   .quest p{font-size:13px;opacity:.8;line-height:1.45}
@@ -72,7 +71,6 @@
     padding:12px 22px;transition:transform .12s, box-shadow .12s
   }
   .btn{background:linear-gradient(180deg,var(--gold),var(--gold2));color:#241a05;box-shadow:0 4px 0 #7a5a17}
-  .btn:hover{transform:translateY(-2px)}
   .btn:active{transform:translateY(1px);box-shadow:0 1px 0 #7a5a17}
   .btn.ghost{background:transparent;color:var(--parchment);border:1px solid rgba(245,234,208,.4);box-shadow:none}
   .btn.green{background:linear-gradient(180deg,#6fa571,var(--leaf2));color:#0d1a0e;box-shadow:0 4px 0 #27462c}
@@ -110,7 +108,6 @@
   @media(min-width:560px){.opts{grid-template-columns:1fr 1fr}}
   .opt{background:rgba(245,234,208,.06);border:1.5px solid rgba(245,234,208,.3);color:var(--parchment);
     border-radius:12px;padding:13px 16px;font-size:16.5px;font-weight:700;cursor:pointer;text-align:left;transition:all .12s;font-family:'Nunito'}
-  .opt:hover{border-color:var(--gold);background:rgba(217,168,60,.12)}
   .opt.correct{background:rgba(92,138,94,.3);border-color:#8fc491;color:#d5f0d6}
   .opt.wrong{background:rgba(192,91,77,.25);border-color:var(--wrong);color:#f3c9c2}
   .opt:disabled{cursor:default}
@@ -121,7 +118,6 @@
   .chipPool{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
   .chip{background:rgba(217,168,60,.16);border:1.5px solid rgba(217,168,60,.55);color:var(--parchment);
     border-radius:10px;padding:9px 14px;font-size:16px;font-weight:800;cursor:pointer;font-family:'Nunito'}
-  .chip:hover{background:rgba(217,168,60,.3)}
   .feedback{margin-top:16px;border-radius:12px;padding:13px 16px;font-size:15px;font-weight:700;display:none;line-height:1.5}
   .feedback.ok{display:block;background:rgba(92,138,94,.2);border:1px solid var(--leaf);color:#cdeccf}
   .feedback.no{display:block;background:rgba(192,91,77,.18);border:1px solid var(--wrong);color:#f3d2cb}
@@ -145,7 +141,6 @@
   .cardStage{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;margin:22px 0}
   .cardBox{perspective:1000px}
   .cardBox img{width:230px;height:auto;border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.6);transition:transform .25s}
-  .cardBox:hover img{transform:rotateY(8deg) rotateX(-4deg) scale(1.03)}
   .cardBox .dl{margin-top:10px}
   .newTag{font-family:'Cinzel',serif;color:#ffd76e;font-size:13px;letter-spacing:2px;margin-bottom:6px;display:block}
 
@@ -192,6 +187,15 @@ input.fillIn.formIn{max-width:none;font-size:17px;padding:10px 10px;text-align:c
 input.formIn.correct{border-color:#8fc491;background:rgba(92,138,94,.25)}
 input.formIn.wrong{border-color:var(--wrong);background:rgba(192,91,77,.22)}
 @media (max-width:520px){.formGrid{grid-template-columns:1fr !important}}
+  /* Hover-Effekte nur bei echter Maus: Auf dem iPad bleibt :hover nach dem Antippen „kleben“ und markiert sonst
+     beim nächsten Bildschirm das Feld, das zufällig unter dem Finger liegt (sah aus wie eine Vorauswahl). */
+  @media (hover:hover) and (pointer:fine){
+    .quest:hover{transform:translateY(-3px);border-color:var(--gold)}
+    .btn:hover{transform:translateY(-2px)}
+    .opt:not(.correct):not(.wrong):not(:disabled):hover{border-color:var(--gold);background:rgba(217,168,60,.12)}
+    .chip:hover{background:rgba(217,168,60,.3)}
+    .cardBox:hover img{transform:rotateY(8deg) rotateX(-4deg) scale(1.03)}
+  }
 </style>
 </head>
 <body>
@@ -2456,7 +2460,11 @@ function exAnswerText(ex, correctText){   /* was soll nach der Antwort vorgelese
   const q = String(ex.q);
   if(/falsch/i.test(q) && !/richtig ist/i.test(q)) return "";   /* gesucht ist ein falscher Satz – nicht vorlesen */
   if(q.includes("___") && !q.includes("=")){
-    const base = q.replace(/\s*\([^)]*\)\s*$/,"").replace(/[„“”]/g,"").replace(/\s+[–-]\s+/g," ");
+    /* Vorlesen ohne Hilfen in Klammern – auch mitten im Satz: „is ___ (happy) than“ → „is happier than“ –
+       und ohne deutsche Arbeitsanweisung vor dem Doppelpunkt („Verneinung: …“). */
+    let base = q.replace(/\s*\([^)]*\)/g,"").replace(/[„“”]/g,"").replace(/\s+[–-]\s+/g," ").replace(/\s*→\s*/g,", ").trim();
+    const pre = base.match(/^([^:_]{2,60}):\s+(.*___.*)$/);
+    if(pre && (looksGerman(pre[1]) || /^(Verneinung|Verneine|Vervollständige|Was passt|Wähle|Aufforderung|Verbot|Angebot|Dein|Frage|Bilde|Übersetze|Simple Past|Ergänze)/i.test(pre[1]))) base = pre[2];
     if(!looksGerman(base) && /[A-Za-z]/.test(base)) return base.replace("___", correctText);
   }
   const c = String(correctText);
@@ -2634,7 +2642,7 @@ function renderExercise(){
     body = `<div class="opts">${shuffled(opts).map(x=>
       `<button class="opt" data-i="${x.i}" onclick="answerMC(this,${x.i})">${esc(x.o)}</button>`).join("")}</div>`;
   } else if(ex.type==="fill"){
-    body = `<input class="fillIn" id="fillInput" autocomplete="off" autocapitalize="off" placeholder="Deine Antwort …"
+    body = `<input class="fillIn" id="fillInput" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Deine Antwort …"
       onkeydown="if(event.key==='Enter')checkFill()">
       <div class="btnRow"><button class="btn" onclick="checkFill()">Prüfen ✔</button></div>`;
   } else if(ex.type==="forms"){

@@ -125,7 +125,8 @@
   .starterGrid{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:18px 0}
   .starterCard{width:150px;text-align:center;background:rgba(0,0,0,.2);border:2px solid rgba(217,168,60,.35);
     border-radius:16px;padding:12px;cursor:pointer;transition:transform .15s,border-color .15s}
-  .starterCard:hover,.starterCard:active{transform:translateY(-4px);border-color:var(--gold2)}
+  .starterCard:active{transform:translateY(-4px);border-color:var(--gold2)}
+  @media (hover:hover) and (pointer:fine){ .starterCard:hover{transform:translateY(-4px);border-color:var(--gold2)} }  /* kein „klebendes“ Hover auf dem iPad */
   .starterCard img{width:100%;border-radius:10px}
   .starterCard .sn{font-family:'Cinzel',serif;font-size:13px;margin-top:8px;color:var(--gold2)}
   /* ---- Result ---- */
@@ -1086,7 +1087,7 @@ function renderBattle(){
     }
   } else if(battle.qType==="type"){
     qHTML = `<div class="qLabel">Tippe das englische Wort</div><div class="qText">${esc(v.de.split(";")[0].trim())}</div>
-      <input class="fillIn" id="fillInput" autocomplete="off" autocapitalize="off" placeholder="…"
+      <input class="fillIn" id="fillInput" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="…"
         onkeydown="if(event.key==='Enter'){event.preventDefault();checkFill();}">
       <div class="btnRow" style="justify-content:center"><button class="btn" onclick="checkFill()">Prüfen ✔</button></div>`;
   } else {
@@ -1094,7 +1095,7 @@ function renderBattle(){
     const deHint = v.de.split(";")[0].trim();
     qHTML = `<div class="qLabel">Ergänze den Satz</div><div class="qText">${blanked}</div>
       <div class="hint-sm" style="margin-top:2px">Gesucht ist die englische Übersetzung von: <b style="color:var(--gold2)">${esc(deHint)}</b></div>
-      <input class="fillIn" id="fillInput" autocomplete="off" autocapitalize="off" placeholder="fehlendes Wort …"
+      <input class="fillIn" id="fillInput" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="fehlendes Wort …"
         onkeydown="if(event.key==='Enter'){event.preventDefault();checkFill();}">
       <div class="btnRow" style="justify-content:center"><button class="btn" onclick="checkFill()">Prüfen ✔</button></div>`;
   }
