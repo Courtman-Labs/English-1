@@ -1756,7 +1756,7 @@ const QUESTS = [
  ]
 },
 {
- id:"q29", num:"QUEST 29 · Die Argonath (Verbliste, Klasse 6)", title:"Unregelmäßige Verben: deine 71 angekreuzten (simple past)",
+ id:"q29", repeat:true, num:"QUEST 29 · Die Argonath (Verbliste, Klasse 6)", title:"Unregelmäßige Verben: deine 71 angekreuzten (simple past)",
  desc:"Alle unregelmäßigen Verben, die auf deiner Liste (Lehrbuch S. 206/207) angekreuzt sind – jedes Verb einmal, gefragt ist das simple past (wie in der Klassenarbeit am 16.12.).",
  card:null, reward:"random",
  rules:[
@@ -2165,6 +2165,15 @@ function normalizeState(){
   S.perfect = (S.perfect && typeof S.perfect==="object") ? S.perfect : {};
   S.review  = (S.review  && typeof S.review==="object" && !Array.isArray(S.review)) ? S.review : {};
   S.qfinds  = (S.qfinds  && typeof S.qfinds==="object" && !Array.isArray(S.qfinds)) ? S.qfinds : {};
+  /* Wiederholung einzelner Aufgaben (Quests mit repeat:true, z. B. Quest 29 Verbliste), seit Dez. 2026:
+     S.qweak[qid][ei] = Zahl richtiger Antworten in Folge seit dem letzten Fehler (bei 2 → gemeistert)
+     S.qrev[qid][ei]  = {st:1..3, due:Tagesnummer} – Kontrolle 1, 3, 7 Tage nach dem Meistern */
+  const objOf = x => (x && typeof x==="object" && !Array.isArray(x)) ? x : {};
+  S.qweak = objOf(S.qweak); S.qrev = objOf(S.qrev);
+  Object.keys(S.qweak).forEach(qid=>{ const q=QUESTS.find(x=>x.id===qid); if(!q){ delete S.qweak[qid]; return; } S.qweak[qid]=objOf(S.qweak[qid]);
+    Object.keys(S.qweak[qid]).forEach(ei=>{ if(!(+ei>=0 && +ei<q.ex.length) || !Number.isFinite(S.qweak[qid][ei])) delete S.qweak[qid][ei]; }); });
+  Object.keys(S.qrev).forEach(qid=>{ const q=QUESTS.find(x=>x.id===qid); if(!q){ delete S.qrev[qid]; return; } S.qrev[qid]=objOf(S.qrev[qid]);
+    Object.keys(S.qrev[qid]).forEach(ei=>{ const r=S.qrev[qid][ei]; if(!(+ei>=0 && +ei<q.ex.length) || !r || !(r.st>=1 && r.st<=3) || isNaN(Number(r.due))) delete S.qrev[qid][ei]; }); });
   normalizeTts();
   S.xp = Number(S.xp)||0;
   S.maxStreak = Number(S.maxStreak)||0;
@@ -2522,6 +2531,7 @@ function showHome(){
       <div class="meta">
         <span class="pill">${q.ex.length} Übungen</span>
         ${best!=null?`<span class="pill ${best>=85?'done':''}">Beste: ${best}%</span>`:''}
+        ${q.repeat && qRepairList(q.id).length ? `<span class="pill" style="border-color:rgba(217,168,60,.8)">🔁 ${qRepairList(q.id).length} zum Wiederholen</span>` : ''}
         ${hasCard?'<span class="pill done">🃏 Karte erhalten</span>':`<span class="pill">🎁 ${q.card==null?"Zufallskarte":"Karte"} ab 85 %</span>`}
       </div>
     </div>`;
@@ -2587,13 +2597,25 @@ function showIntro(qi){
    </div>
    <div class="btnRow" style="justify-content:center;margin-top:18px">
      <button class="btn" onclick="startQuest(${qi})">⚔️ Quest starten (${q.ex.length} Übungen)</button>
-   </div>`;
+     ${q.repeat && qRepairList(q.id).length ? `<button class="btn green" onclick="startQuest(${qi},'repair')">🔁 Nur Fehler & Kontrollen (${qRepairList(q.id).length})</button>` : ""}
+   </div>
+   ${q.repeat ? `<div class="hint-sm" style="text-align:center;margin-top:8px">🔁 <b>${Object.keys(S.qweak[q.id]||{}).length}</b> Fehler-Aufgaben · 📅 <b>${qDueRev(q.id).length}</b> Kontrollen heute fällig · ${Object.keys(S.qrev[q.id]||{}).length - qDueRev(q.id).length} später geplant.<br>Falsch beantwortete Aufgaben kommen am Ende der Quest gleich noch einmal und bleiben gespeichert, bis du sie zweimal in Folge richtig hast. Danach kommen sie nach 1, 3 und 7 Tagen zur Kontrolle.</div>` : ""}`;
   window.scrollTo(0,0);
 }
 
-function startQuest(qi){
+/* ---------- Wiederholung einzelner Aufgaben (Quests mit repeat:true) ---------- */
+const QREV_DAYS = [1, 3, 7];
+function dayNum(){ const d=new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset()*60000)/86400000); }
+function qWeak(qid){ return S.qweak[qid] || (S.qweak[qid] = {}); }
+function qRev(qid){ return S.qrev[qid] || (S.qrev[qid] = {}); }
+function qDueRev(qid){ const r=S.qrev[qid]||{}; return Object.keys(r).filter(ei=>r[ei].due<=dayNum()).map(Number); }
+function qRepairList(qid){ return [...new Set(Object.keys(S.qweak[qid]||{}).map(Number).concat(qDueRev(qid)))]; }
+function startQuest(qi, mode){
   const q = QUESTS[qi];
-  run = {qi, order: shuffled(q.ex.map((_,i)=>i)), pos:0, correct:0, streak:0, factsUsed:[], answered:false};
+  let order = shuffled(q.ex.map((_,i)=>i));
+  const repair = mode==="repair";
+  if(repair) order = shuffled(qRepairList(q.id));
+  run = {qi, order, n: order.length, repair, requeued:{}, pos:0, correct:0, streak:0, factsUsed:[], answered:false};
   showExercise();
 }
 
@@ -2671,7 +2693,7 @@ function renderExercise(){
       <span class="streak">${run.streak>=3?"🔥":"⚡"} Serie: ${run.streak}</span>
     </div>
     <div class="qCard">
-      <div class="qType">${typeName} · Aufgabe ${run.pos+1} von ${run.order.length}</div>
+      <div class="qType">${typeName} · ${run.pos >= (run.n ?? run.order.length) ? `🔁 Wiederholung ${run.pos+1-(run.n ?? run.order.length)} von ${run.order.length-(run.n ?? run.order.length)}` : run.repair ? `Fehler & Kontrollen ${run.pos+1} von ${run.n}` : `Aufgabe ${run.pos+1} von ${run.n ?? run.order.length}`}</div>
       <div class="qText">${esc(ex.q).replace(/___/g,'<span class="blank">___</span>')}</div>
       ${spkRow(quotedEnglish(String(ex.q)).length ? [{label:"Anhören", text:quotedEnglish(String(ex.q))}] : [])}
       ${ex.hint?`<div class="qHint">💡 ${esc(ex.hint)}</div>`:""}
@@ -2702,8 +2724,29 @@ function resolve(ok, correctText){
     if(!ok) saveState();
   }catch(e){}
   const fb = document.getElementById("fb");
+  const qx = QUESTS[run.qi], isAgain = run.pos >= (run.n ?? run.order.length);
+  let repNote = "";
+  if(qx.repeat){
+    const ei = run.order[run.pos], W = qWeak(qx.id), R = qRev(qx.id);
+    if(ok){
+      if(W[ei]!=null){
+        W[ei]++;
+        if(W[ei]>=2){ delete W[ei]; R[ei] = {st:1, due: dayNum()+QREV_DAYS[0]}; repNote = "✅ Gemeistert! Zur Sicherheit kommt diese Aufgabe morgen noch einmal zur Kontrolle."; }
+        else repNote = "🔁 Noch einmal richtig, dann sitzt es!";
+      } else if(R[ei] && R[ei].due<=dayNum()){
+        const st = R[ei].st;
+        if(st>=QREV_DAYS.length){ delete R[ei]; repNote = "🏅 Sitzt! Auch nach einer Woche noch gewusst."; }
+        else { R[ei] = {st:st+1, due: dayNum()+QREV_DAYS[st]}; repNote = `📅 Kontrolle bestanden! Nächste Kontrolle in ${QREV_DAYS[st]} Tagen.`; }
+      }
+    } else {
+      W[ei] = 0; delete R[ei];
+      if(!isAgain && !run.requeued[ei]){ run.requeued[ei]=1; run.order.push(ei); repNote = "🔁 Diese Aufgabe kommt am Ende der Quest gleich noch einmal – und bleibt gespeichert, bis du sie zweimal in Folge richtig hast."; }
+      else repNote = "🔁 Bleibt auf deiner Wiederholungsliste, bis du sie zweimal in Folge richtig hast.";
+    }
+    saveState();
+  }
   if(ok){
-    run.correct++; run.streak++;
+    if(!isAgain) run.correct++; run.streak++;
     if(run.streak>(run.bestStreak||0)) run.bestStreak=run.streak;
     if(run.streak>(S.maxStreak||0)) S.maxStreak=run.streak;
     const bonus = run.streak>=3 ? 5 : 0;
@@ -2721,6 +2764,7 @@ function resolve(ok, correctText){
       + (ex.hint ? `<br><span style="font-weight:400;opacity:.8">💡 ${esc(ex.hint)}</span>` : "")
       + "<br><span style='font-weight:400'>Merk es dir – die Karte wartet trotzdem auf dich!</span>";
   }
+  if(repNote) fb.insertAdjacentHTML("beforeend", `<div style="font-weight:400;margin-top:6px;opacity:.9">${repNote}</div>`);
   { const at = exAnswerText(ex, correctText);
     if(at && TTS.ok){ fb.insertAdjacentHTML("beforeend", `<div style="font-weight:400;margin-top:6px">Aussprache üben:</div>` + spkRow([{label:"Anhören", text:at}])); }
     autoSpeak("answer", ex, correctText); }
@@ -2785,6 +2829,24 @@ function checkOrder(){
 }
 function nextExercise(){ run.pos++; showExercise(); }
 
+/* Kurzer Durchgang nur mit Fehlern & fälligen Kontrollen: zählt nicht als Quest-Ergebnis (keine Karte, kein Bestwert) */
+function finishRepair(){
+  const q = QUESTS[run.qi], left = qRepairList(q.id).length;
+  saveState();
+  app.innerHTML = headerHTML() + `
+   <div class="result">
+     <h2>🔁 Wiederholung geschafft!</h2>
+     <div class="scoreBig">${run.correct} / ${run.n} <span style="font-size:22px;opacity:.8">richtig</span></div>
+     <p style="margin:10px 0;font-size:16px;font-weight:700">${left ? `Noch <b>${left}</b> Aufgabe${left===1?"":"n"} auf deiner Wiederholungsliste – sie brauchen zweimal in Folge richtig.` : "Alles sitzt! Deine Wiederholungsliste ist leer. 🎉"}</p>
+     <p style="opacity:.8;font-size:14px">Gemeisterte Aufgaben kommen nach 1, 3 und 7 Tagen zur Kontrolle. Für Bestwert und Karte zählt nur die ganze Quest.</p>
+     <div class="btnRow" style="justify-content:center">
+       ${left?`<button class="btn" onclick="startQuest(${run.qi},'repair')">🔁 Gleich nochmal</button>`:""}
+       <button class="btn ghost" onclick="showIntro(${run.qi})">Zur Quest</button>
+       <button class="btn ghost" onclick="showHome()">Zur Questkarte</button>
+     </div>
+   </div>`;
+  window.scrollTo(0,0);
+}
 function popXP(t){
   const p=document.getElementById("xpPop");
   p.textContent=t; p.classList.remove("show"); void p.offsetWidth; p.classList.add("show");
@@ -2792,7 +2854,9 @@ function popXP(t){
 
 function finishQuest(){
   const q = QUESTS[run.qi];
-  const pct = Math.round(run.correct/run.order.length*100);
+  if(run.repair) return finishRepair();
+  const N = run.n ?? run.order.length;
+  const pct = Math.round(run.correct/N*100);
   const passed = pct>=60;
   const prevBest = S.best[q.id]||0;
   if(pct>prevBest) S.best[q.id]=pct;
@@ -2848,7 +2912,8 @@ function finishQuest(){
   app.innerHTML = headerHTML() + `
    <div class="result">
      <h2>${passed?"🏆 Quest bestanden!":"🛡️ Tapfer gekämpft!"}</h2>
-     <div class="scoreBig">${run.correct} / ${run.order.length} <span style="font-size:22px;opacity:.8">(${pct} %)</span></div>
+     <div class="scoreBig">${run.correct} / ${N} <span style="font-size:22px;opacity:.8">(${pct} %)</span></div>
+     ${q.repeat ? `<p style="opacity:.85;font-size:14px">🔁 Auf deiner Wiederholungsliste: <b>${qRepairList(q.id).length}</b> ${qRepairList(q.id).length? `– übe sie gezielt mit „Nur Fehler & Kontrollen“.`:"– alles sitzt! 🎉"}</p>` : ""}
      <p style="margin:10px 0;font-size:16px;font-weight:700">${msg}</p>
      ${passed?`<p style="opacity:.8;font-size:14px">+25 XP Abschlussbonus · Längste Serie in dieser Runde: ${run.bestStreak||0} 🔥</p>`:""}
      <div class="cardStage">
