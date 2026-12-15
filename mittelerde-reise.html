@@ -698,7 +698,29 @@ function nextVocab(){
   }
   return take(list[Math.floor(Math.random()*list.length)]);
 }
-function norm(s){ return (s||"").toLowerCase().replace(/\u2019/g,"'").replace(/\s+/g," ").replace(/[.!?]$/,"").trim(); }
+function norm(s){ return (s||"").toLowerCase().replace(/[\u2019\u2018\u00B4\u0060\u2032\u02BC]/g,"'").replace(/\s+/g," ").replace(/[.!?]$/,"").trim(); }
+/* Vergleich beim Tippen: Kurz- und Langformen gelten gleich („That isn't allowed“ = „That is not allowed“, can't = cannot). */
+function cnorm(s){
+  return norm(s).replace(/\bcan't\b/g,"can not").replace(/\bcannot\b/g,"can not").replace(/\bwon't\b/g,"will not")
+    .replace(/n't\b/g," not").replace(/\bi'm\b/g,"i am").replace(/'re\b/g," are").replace(/'ve\b/g," have").replace(/'ll\b/g," will")
+    .replace(/\b(it|he|she|that|what|there|here|who|where|how)'s\b/g,"$1 is").replace(/\s+/g," ").trim();
+}
+/* Gleiche deutsche Bedeutung bei mehreren Buchwörtern (z. B. „Haltestelle“ = stop UND station):
+   Beim Tippen zählt jedes dieser Wörter als richtig; bei Auswahlaufgaben steht nie ein zweites richtiges Wort zur Wahl. */
+function deMeanings(x){ return x.de.split(";").map(s=>s.replace(/\([^)]*\)/g,"").trim()).filter(Boolean); }   /* Groß/klein zählt: „Essen“ ≠ „essen“ */
+function promptDe(v){ return v.de.split(";")[0].replace(/\([^)]*\)/g,"").trim(); }
+/* Hinweis, welches Wort gemeint ist, wenn das Buch dieselbe deutsche Bedeutung für mehrere englische Wörter nennt */
+function deHint(v, withSentence){
+  const p = promptDe(v), mine = firstAnswer(v).toLowerCase();
+  const others = synonymsFor(v).filter(x=>firstAnswer(x).toLowerCase()!==mine);
+  if(!others.length) return "";
+  const extra = deMeanings(v).filter(m=>m!==p && !others.some(o=>deMeanings(o).includes(m)));
+  let t = extra.length ? `Gemeint ist: „${p}“ im Sinne von <b>${esc(extra.join(", "))}</b>.` : "";
+  if(withSentence && v.example && v.example.includes("___")) t += `${t?" ":""}Es passt in diesen Satz: <i>${esc(v.example.replace("___","____"))}</i>`;
+  if(!t) t = `Für „${esc(p)}“ gibt es im Buch mehrere Wörter – jedes davon zählt.`;
+  return `<div class="hint-sm" style="margin-top:4px;color:var(--gold2)">💡 ${t}</div>`;
+}
+function synonymsFor(v){ const p=promptDe(v); return VOCAB.filter(x=>x.id!==v.id && deMeanings(x).includes(p)); }
 function fillWord(v){   /* Wort für die Lösungsanzeige im Lückensatz: ohne „to" und ohne Klammern */
   if(v.ans) return v.ans;
   return firstAnswer(v).replace(/^to\s+/,"").replace(/\s*\([^)]*\)/g,"").replace(/\s+/g," ").trim();
@@ -789,8 +811,10 @@ function distractorsFor(v, n){
     wide.map(x=>x.de.split(";")[0].trim()));
 }
 function distractorsEnFor(v, n){
-  const pool = distractPool().filter(x=>x.id!==v.id && x.tag===v.tag);
-  const wide = distractPool().filter(x=>x.id!==v.id);
+  const p = promptDe(v), synEn = new Set(synonymsFor(v).map(x=>firstAnswer(x).toLowerCase()));
+  const notSyn = x => !deMeanings(x).includes(p) && !synEn.has(firstAnswer(x).toLowerCase());   /* kein zweites richtiges Wort als Auswahl */
+  const pool = distractPool().filter(x=>x.id!==v.id && x.tag===v.tag && notSyn(x));
+  const wide = distractPool().filter(x=>x.id!==v.id && notSyn(x));
   const src = pool.length>=n ? pool : wide;
   return uniqueOptions(shuffledCopy(src).map(x=>firstAnswer(x)), firstAnswer(v), n, wide.map(x=>firstAnswer(x)));
 }
@@ -1109,6 +1133,7 @@ function enterBoss(){
 function foeMeta(){ return battle.isBoss ? CM().boss : CM().nodes[battle.nodeIndex]; }
 
 function nextBattleQuestion(){
+  if(battle) battle.synNote = "";
   battle.answered = false;
   battle.current = nextVocab();
   const types = ["mc","type"];
@@ -1140,14 +1165,14 @@ function renderBattle(){
     } else {
       const correct = firstAnswer(v);
       const opts = shuffledCopy([correct, ...distractorsEnFor(v,3)]);
-      qHTML = `<div class="qLabel">Wie heißt das auf Englisch?</div><div class="qText">${esc(v.de.split(";")[0].trim())}</div>
+      qHTML = `<div class="qLabel">Wie heißt das auf Englisch?</div><div class="qText">${esc(v.de.split(";")[0].trim())}</div>${deHint(v,false)}
         <div class="opts">${opts.map(o=>`<button class="opt" onclick="answerMC(this,'${esc(o).replace(/'/g,"\\'")}','${esc(correct).replace(/'/g,"\\'")}')">${esc(o)}</button>`).join("")}</div>`;
     }
   } else if(battle.qType==="type"){
-    qHTML = `<div class="qLabel">Tippe das englische Wort</div><div class="qText">${esc(v.de.split(";")[0].trim())}</div>
+    qHTML = `<div class="qLabel">Tippe das englische Wort</div><div class="qText">${esc(v.de.split(";")[0].trim())}</div>${deHint(v,true)}
       <input class="fillIn" id="fillInput" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="…"
         onkeydown="if(event.key==='Enter'){event.preventDefault();checkFill();}">
-      <div class="btnRow" style="justify-content:center"><button class="btn" onclick="checkFill()">Prüfen ✔</button></div>`;
+      <div class="btnRow" style="justify-content:center">${APOS_BTN}<button class="btn" onclick="checkFill()">Prüfen ✔</button></div>`;
   } else {
     const blanked = v.example.replace("___","<i>____</i>");
     const deHint = v.de.split(";")[0].trim();
@@ -1155,7 +1180,7 @@ function renderBattle(){
       <div class="hint-sm" style="margin-top:2px">Gesucht ist die englische Übersetzung von: <b style="color:var(--gold2)">${esc(deHint)}</b></div>
       <input class="fillIn" id="fillInput" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="fehlendes Wort …"
         onkeydown="if(event.key==='Enter'){event.preventDefault();checkFill();}">
-      <div class="btnRow" style="justify-content:center"><button class="btn" onclick="checkFill()">Prüfen ✔</button></div>`;
+      <div class="btnRow" style="justify-content:center">${APOS_BTN}<button class="btn" onclick="checkFill()">Prüfen ✔</button></div>`;
   }
 
   const dots = [];
@@ -1194,6 +1219,13 @@ function answerMC(btn, chosen, correct){
   });
   resolveAnswer(ok, ok?null:chosen);
 }
+function insertApos(){
+  const inp=document.getElementById("fillInput"); if(!inp || inp.disabled) return;
+  const a=inp.selectionStart ?? inp.value.length, b=inp.selectionEnd ?? inp.value.length;
+  inp.value = inp.value.slice(0,a) + "'" + inp.value.slice(b);
+  inp.focus(); inp.setSelectionRange(a+1, a+1);
+}
+const APOS_BTN = `<button class="btn ghost" type="button" style="padding:8px 14px" onmousedown="event.preventDefault()" onclick="insertApos()" title="Apostroph einfügen, z. B. für isn't">' Apostroph</button>`;
 function checkFill(){
   if(battle.answered) return;
   const inp = document.getElementById("fillInput");
@@ -1201,7 +1233,12 @@ function checkFill(){
   const val = norm(inp.value);
   if(!val) return;
   const accepted = acceptedFormsFor(v);
-  const ok = accepted.some(a=>norm(a)===val);
+  let ok = accepted.some(a=>cnorm(a)===cnorm(val));
+  battle.synNote = "";
+  if(!ok){
+    const syn = synonymsFor(v).find(x=>acceptedFormsFor(x).some(a=>cnorm(a)===cnorm(val)));
+    if(syn){ ok = true; battle.synNote = `Auch richtig! „${v.de.split(";")[0].trim()}“ heißt im Buch auch <b>${esc(firstAnswer(syn))}</b>. Gesucht war hier: <b>${esc(firstAnswer(v))}</b>.`; }
+  }
   battle.answered = true;
   inp.classList.add(ok?"correct":"wrong");
   inp.disabled = true;
@@ -1287,7 +1324,7 @@ function showFeedback(ok, given, attack, reviewNote){
   box.innerHTML = `<div class="fb ${ok?"ok":"no"}">
       <div class="fbTitle">${ok?"✓ Richtig!":"✗ Leider falsch"}</div>
       ${ok?"":wrongLine}
-      <div class="fbLine">${ok?"":"Richtig ist: "}<span class="fbWord">${esc(correctDisplay)}</span></div>
+      ${ok && battle.synNote ? `<div class="fbLine" style="margin-bottom:4px">${battle.synNote}</div>` : `<div class="fbLine">${ok?"":"Richtig ist: "}<span class="fbWord">${esc(correctDisplay)}</span></div>`}
       <div class="fbLine fbDe">${secondaryLabel}: ${esc(secondaryValue)}</div>
       ${v.example && v.example.includes("___")
         ? `<div class="fbLine fbDe" style="margin-top:6px">${esc(v.example.replace("___", fillWord(v)))}</div>` : ""}

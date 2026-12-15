@@ -2666,7 +2666,7 @@ function renderExercise(){
   } else if(ex.type==="fill"){
     body = `<input class="fillIn" id="fillInput" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Deine Antwort …"
       onkeydown="if(event.key==='Enter')checkFill()">
-      <div class="btnRow"><button class="btn" onclick="checkFill()">Prüfen ✔</button></div>`;
+      <div class="btnRow"><button class="btn ghost" type="button" onmousedown="event.preventDefault()" onclick="insertApos()" title="Apostroph einfügen, z. B. für isn't">' Apostroph</button><button class="btn" onclick="checkFill()">Prüfen ✔</button></div>`;
   } else if(ex.type==="forms"){
     /* Verbformen: eine Form ist vorgegeben (ex.g), die beiden anderen werden getippt */
     const lab = ["Grundform","simple past","past participle"], cols = [0,1,2].slice(0, ex.n||3);
@@ -2711,7 +2711,7 @@ function renderExercise(){
 
 function currentEx(){ return QUESTS[run.qi].ex[run.order[run.pos]]; }
 
-function norm(s){ return s.toLowerCase().replace(/\u2019/g,"'").replace(/\s+/g," ").replace(/[.!?]$/,"").trim(); }
+function norm(s){ return s.toLowerCase().replace(/[\u2019\u2018\u00B4\u0060\u2032\u02BC]/g,"'").replace(/\s+/g," ").replace(/[.!?]$/,"").trim(); }
 
 function resolve(ok, correctText){
   if(run.answered) return; run.answered=true;
@@ -2846,6 +2846,12 @@ function finishRepair(){
      </div>
    </div>`;
   window.scrollTo(0,0);
+}
+function insertApos(){   /* Apostroph-Taste: immer das gerade Zeichen ' (die iPad-Tastatur bietet mehrere ähnliche an) */
+  const inp=document.getElementById("fillInput"); if(!inp || inp.disabled) return;
+  const a=inp.selectionStart ?? inp.value.length, b=inp.selectionEnd ?? inp.value.length;
+  inp.value = inp.value.slice(0,a) + "'" + inp.value.slice(b);
+  inp.focus(); inp.setSelectionRange(a+1, a+1);
 }
 function popXP(t){
   const p=document.getElementById("xpPop");
