@@ -146,6 +146,7 @@
   .spk{font-family:inherit;font-weight:800;font-size:14px;padding:7px 12px;border-radius:999px;border:1px solid rgba(217,168,60,.7);background:rgba(0,0,0,.3);color:#f3e9cf;cursor:pointer}
   .spk:active{background:linear-gradient(#f6d27a,#d9a83c);color:#2a1d07}
   .spk.sm{padding:2px 8px;font-size:12px;margin-right:6px}
+  .memBox{margin:6px 0 8px;padding:8px 12px;border-radius:12px;background:rgba(217,168,60,.10);border:1px solid rgba(217,168,60,.35);font-size:13px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -391,6 +392,17 @@ function normalizeReise(){
   S.found = (S.found && typeof S.found==="object" && !Array.isArray(S.found)) ? S.found : {};
   S.stats = (S.stats && typeof S.stats==="object") ? S.stats : {};
   S.weak  = (S.weak  && typeof S.weak==="object"  && !Array.isArray(S.weak)) ? S.weak : {};
+  /* Lerngedächtnis (seit Dez. 2026):
+     S.seen  = {id:1}            – Wörter, die schon einmal abgefragt wurden
+     S.rev   = {id:{st,due}}     – gemeisterte Fehlerwörter, Kontrolle nach 1 → 3 → 7 Tagen (st = 1..3, due = Tagesnummer)
+     S.round = {key, done:{id:1}} – welche Wörter der aktuellen Runde schon dran waren (bleibt über Tage erhalten)
+     S.focus = true/false         – Modus „nur neue & Fehler-Wörter" */
+  const obj = x => (x && typeof x==="object" && !Array.isArray(x)) ? x : {};
+  S.seen = obj(S.seen); S.rev = obj(S.rev);
+  Object.keys(S.weak).forEach(id=>{ S.seen[id]=1; });   /* Fehlerwörter wurden ja schon geübt */
+  Object.keys(S.rev).forEach(id=>{ const r=S.rev[id]; if(!r || !(r.st>=1 && r.st<=3) || isNaN(Number(r.due))) delete S.rev[id]; });
+  S.round = obj(S.round); S.round.done = obj(S.round.done); if(typeof S.round.key!=="string") S.round.key="";
+  S.focus = S.focus===true;
   normalizeTts();
   S.xp = Number(S.xp)||0; S.maxStreak = Number(S.maxStreak)||0;
   S.node = Math.min(Math.max(0, Number(S.node)||0), NODES.length);
@@ -581,6 +593,7 @@ function isKA2(){
   const f = BLOCKS.findIndex(b=>b.start==="g6u2001"), t = BLOCKS.findIndex(b=>b.start==="g6u2224");
   return S.scope==="pages" && S.blueOnly && S.pages && S.pages.from===f && S.pages.to===t && !S.pages.fromWord && !S.pages.toWord;
 }
+function setFocus(on){ S.focus = !!on; saveState(); showSettings(); }
 function setBlueOnly(on){ S.blueOnly = !!on; vocabQueue=[]; saveState(); showSettings(); }
 function g6Active(){ return VOCAB.filter(v=>v.level===6 && !v.opt); }   /* Buchreihenfolge */
 function blockRange(bi){                                                /* [firstIdx,lastIdx] in g6Active() */
@@ -628,30 +641,50 @@ function shuffledCopy(arr){
   for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
   return a;
 }
+/* ---------- Lerngedächtnis ---------- */
+const REV_DAYS = [1, 3, 7];                 /* Kontrolle 1, 3 und 7 Tage nach dem Meistern */
+function dayNum(){ const d=new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset()*60000)/86400000); }
+function scopeKey(){ const P=S.pages||{}; return [S.scope, S.blueOnly?1:0, S.scope==="pages"?[P.from,P.to,P.fromWord||"",P.toWord||""].join(","):""].join("|"); }
+function isDueRev(id){ const r=S.rev[id]; return !!r && r.due<=dayNum(); }
+function isFocusWord(v){ return !S.seen[v.id] || S.weak[v.id]!=null || isDueRev(v.id); }
+function focusPool(){ return poolForScope().filter(isFocusWord); }
+function memCounts(pool){
+  pool = pool || poolForScope();
+  let neu=0, weak=0, due=0, later=0;
+  pool.forEach(v=>{ if(!S.seen[v.id]) neu++; if(S.weak[v.id]!=null) weak++; else if(S.rev[v.id]) { if(isDueRev(v.id)) due++; else later++; } });
+  const r = roundInfo(pool);
+  return {neu, weak, due, later, total:pool.length, roundDone:r.done, roundTotal:r.total};
+}
+function roundInfo(pool){
+  const key=scopeKey(), done = S.round.key===key ? S.round.done : {};
+  return {done: pool.filter(v=>done[v.id]).length, total: pool.length};
+}
+let focusEmpty = false;   /* Fokus-Modus: nichts Neues/Falsches mehr übrig → normale Mischung */
 function nextVocab(){
-  const pool = poolForScope();
-  /* Vokabeln, die zuletzt falsch beantwortet wurden, kommen bevorzugt wieder dran –
-     aber nicht sofort in Folge (recentIds) und nur wenn sie zum aktuellen Bereich gehören. */
-  const dueWeak = Object.keys(S.weak).filter(id => !recentIds.includes(id) && pool.some(v=>v.id===id));
-  if(dueWeak.length && Math.random() < 0.5){
-    const pick = dueWeak[Math.floor(Math.random()*dueWeak.length)];
-    const item = pool.find(v=>v.id===pick);
-    recentIds.push(item.id); if(recentIds.length>12) recentIds.shift();
-    return item;
+  const base = poolForScope();
+  let pool = base;
+  focusEmpty = false;
+  if(S.focus){ const f = base.filter(isFocusWord); if(f.length) pool = f; else focusEmpty = true; }
+  const notRecent = v => !recentIds.includes(v.id);
+  const take = item => { recentIds.push(item.id); if(recentIds.length>12) recentIds.shift(); return item; };
+  /* 1. Fehlerwörter (Wiederholungsliste) bevorzugt – nicht direkt hintereinander, nur aus dem aktuellen Bereich */
+  const dueWeak = pool.filter(v => S.weak[v.id]!=null && notRecent(v));
+  /* 2. fällige Kontrollen gemeisterter Wörter (nach 1, 3, 7 Tagen) */
+  const dueRev  = pool.filter(v => S.weak[v.id]==null && isDueRev(v.id) && notRecent(v));
+  const r = Math.random();
+  if(dueWeak.length && r < 0.5) return take(dueWeak[Math.floor(Math.random()*dueWeak.length)]);
+  if(dueRev.length && r < 0.75) return take(dueRev[Math.floor(Math.random()*dueRev.length)]);
+  /* 3. gemerkte Runde: jedes Wort der Auswahl kommt einmal dran, bevor sich etwas wiederholt – auch über mehrere Tage */
+  const key = scopeKey();
+  if(S.round.key!==key){ S.round = {key, done:{}}; }
+  let cand = pool.filter(v => !S.round.done[v.id]);
+  if(!cand.length){
+    pool.forEach(v=>{ delete S.round.done[v.id]; });   /* Runde komplett → neue Runde */
+    cand = pool.slice();
   }
-  if(!vocabQueue.length){
-    vocabQueue = shuffledCopy(pool);
-  }
-  let item = vocabQueue.pop();
-  let guard=0;
-  while(item && recentIds.includes(item.id) && vocabQueue.length && guard<8){
-    vocabQueue.unshift(item);
-    item = vocabQueue.pop();
-    guard++;
-  }
-  recentIds.push(item.id);
-  if(recentIds.length>12) recentIds.shift();
-  return item;
+  const fresh = cand.filter(notRecent);
+  const list = fresh.length ? fresh : cand;
+  return take(list[Math.floor(Math.random()*list.length)]);
 }
 function norm(s){ return (s||"").toLowerCase().replace(/\u2019/g,"'").replace(/\s+/g," ").replace(/[.!?]$/,"").trim(); }
 function fillWord(v){   /* Wort für die Lösungsanzeige im Lückensatz: ohne „to" und ohne Klammern */
@@ -936,6 +969,7 @@ function showMap(){
      <a class="btn ghost" href="faecher.html" style="text-decoration:none;display:inline-flex;align-items:center">🌍 Fächer</a></div>
    ${switcher}
    <div class="sectionTitle">${cm.title}</div>
+   ${memBox()}
    <div class="hint-sm">Aktueller Wortschatz-Bereich: <b>${scopeLabel()}</b>. Tippe auf einen freien Wegpunkt, um die Schlacht zu beginnen.${cm.id===2?` 🔓 Jeder Gegner hier hält eine Karte <b>gefangen</b> – besiege ihn und befreie sie für dein Album (${Object.keys(S.found).length} / ${NODES2.length+1} befreit).`:""}<br>${limitInfo}</div>
    ${note}
    <div class="mapWrap" style="aspect-ratio:${cm.aspect}">
@@ -944,6 +978,11 @@ function showMap(){
      ${pins.join("")}
    </div>`;
   window.scrollTo(0,0);
+}
+function memBox(){
+  const c = memCounts();
+  const parts = [`🔁 <b>${c.weak}</b> auf der Wiederholungsliste`, `📅 <b>${c.due}</b> Kontrolle${c.due===1?"":"n"} heute fällig`, `🆕 <b>${c.neu}</b> noch nie geübt`];
+  return `<div class="memBox">${parts.join(" · ")}<br><span style="opacity:.8">Runde: ${c.roundDone} von ${c.roundTotal} Wörtern deiner Auswahl schon dran${S.focus?" · 🎯 Fokus-Modus an":""}</span></div>`;
 }
 function scopeLabel(){
   if(S.scope==="pages"){
@@ -1067,6 +1106,12 @@ function nextBattleQuestion(){
   renderBattle();
 }
 
+function focusLine(){
+  if(!S.focus) return "";
+  if(focusEmpty) return `<div class="hint-sm" style="text-align:center;color:var(--gold2)">🎯 Fokus-Modus: In deiner Auswahl ist nichts Neues und kein Fehlerwort mehr übrig – jetzt kommen alle Wörter gemischt. 🎉</div>`;
+  const n = focusPool().length;
+  return `<div class="hint-sm" style="text-align:center;color:var(--gold2)">🎯 Fokus-Modus: noch <b>${n}</b> neue oder Fehler-Wörter in deiner Auswahl</div>`;
+}
 function renderBattle(){
   TTS.reg.length = 0;
   const foe = foeMeta();
@@ -1116,6 +1161,7 @@ function renderBattle(){
    </div>
    <div class="streakRow">${dots.join("")}</div>
    <div class="hint-sm" style="text-align:center;margin-top:-6px">Serie: <b>${battle.streak}</b> · bei 5/10/15 greift dein Team an</div>
+   ${focusLine()}
    <div class="qBox">${qHTML}</div>
    <div class="atkFx" id="atkFx"></div>
    <div id="feedback"></div>
@@ -1158,14 +1204,25 @@ function resolveAnswer(ok, given){
      richtig waren. Ein Fehler dazwischen setzt den Zähler wieder auf 0 zurück. */
   const vid = battle.current.id;
   let reviewNote = null;
+  S.seen[vid] = 1;
+  const rk = scopeKey(); if(S.round.key!==rk) S.round = {key:rk, done:{}}; S.round.done[vid] = 1;
   if(ok){
     if(S.weak[vid] != null){
       S.weak[vid]++;
-      if(S.weak[vid] >= 2){ delete S.weak[vid]; reviewNote = "✅ Gemeistert! Dieses Wort kommt jetzt wieder normal dran."; }
+      if(S.weak[vid] >= 2){
+        delete S.weak[vid];
+        S.rev[vid] = {st:1, due: dayNum()+REV_DAYS[0]};
+        reviewNote = "✅ Gemeistert! Zur Sicherheit fragt dich die App morgen noch einmal ab.";
+      }
       else reviewNote = "🔁 Noch einmal richtig, dann hast du es gemeistert!";
+    } else if(isDueRev(vid)){
+      const st = S.rev[vid].st;
+      if(st >= REV_DAYS.length){ delete S.rev[vid]; reviewNote = "🏅 Sitzt! Auch nach einer Woche noch gewusst – dieses Wort ist gelernt."; }
+      else { S.rev[vid] = {st:st+1, due: dayNum()+REV_DAYS[st]}; reviewNote = `📅 Kontrolle bestanden! Nächste Kontrolle in ${REV_DAYS[st]} Tagen.`; }
     }
   } else {
     S.weak[vid] = 0;
+    delete S.rev[vid];
     reviewNote = "🔁 Dieses Wort kommt bald noch einmal dran, bis du es zweimal in Folge richtig hast.";
   }
 
@@ -1374,6 +1431,12 @@ function showSettings(){
        <div class="seg ${S.scope==='pages'?'active':''}" onclick="setScope('pages')">📖 Auswahl nach Buchseiten (6. Klasse)</div>
      </div>
      ${S.scope==='pages'?pagesPanel():""}
+     <div class="cin" style="color:var(--gold2);margin:14px 0 6px">🎯 Welche Wörter der Auswahl?</div>
+     <p class="hint-sm" style="margin-top:0">Im <b>Fokus-Modus</b> kommen aus deiner Auswahl nur Wörter, die du <b>noch nie geübt</b> hast, Wörter auf der <b>Wiederholungsliste</b> (falsch beantwortet) und <b>fällige Kontrollen</b>. Sind keine mehr übrig, geht es automatisch mit allen Wörtern weiter. Die Gegner richten sich weiter nach der Größe der ganzen Auswahl.</p>
+     <div class="segRow">
+       <div class="seg ${!S.focus?'active':''}" onclick="setFocus(false)">Alle Wörter der Auswahl</div>
+       <div class="seg ${S.focus?'active':''}" onclick="setFocus(true)">🎯 Nur neue & Fehler-Wörter (${focusPool().length})</div>
+     </div>
      <div class="cin" style="color:var(--gold2);margin:14px 0 6px">🔵 Blaue und graue Vokabeln (ab S. 225)</div>
      <p class="hint-sm" style="margin-top:0">Ab S. 225 sind im Buch manche Wörter <b>grau</b> gedruckt – die muss man nicht lernen. Mit „Nur blaue Vokabeln" werden sie ausgelassen (gilt für alle Bereiche außer „5. Klasse"; Wörter vor S. 225 bleiben immer drin).</p>
      <div class="segRow">
@@ -1439,7 +1502,7 @@ function resetJourney(){
     setTimeout(()=>{rstArmed=false; const x=document.getElementById("rstBtn"); if(x) x.textContent="🗑 Reise zurücksetzen";},3000);
     return;
   }
-  S = {scope:S.scope, blueOnly:S.blueOnly, map:1, m2:{node:0,nodeHP:null,defeated:[]}, starter:null, unlockedInApp:[], node:0, nodeHP:null, xp:0, maxStreak:0, stats:{}, defeated:[]};
+  S = {scope:S.scope, blueOnly:S.blueOnly, focus:S.focus, map:1, m2:{node:0,nodeHP:null,defeated:[]}, starter:null, unlockedInApp:[], node:0, nodeHP:null, xp:0, maxStreak:0, stats:{}, defeated:[]};
   saveState(); showStart();
 }
 
