@@ -402,6 +402,10 @@ function normalizeReise(){
   Object.keys(S.weak).forEach(id=>{ S.seen[id]=1; });   /* Fehlerwörter wurden ja schon geübt */
   Object.keys(S.rev).forEach(id=>{ const r=S.rev[id]; if(!r || !(r.st>=1 && r.st<=3) || isNaN(Number(r.due))) delete S.rev[id]; });
   S.round = obj(S.round); S.round.done = obj(S.round.done); if(typeof S.round.key!=="string") S.round.key="";
+  S.round.n = Number(S.round.n)>=1 ? Math.floor(Number(S.round.n)) : 1;      /* Rundennummer der aktuellen Auswahl */
+  /* S.miss = {id:n} – wie oft ein Wort insgesamt falsch war (ab Runde 2: die häufigsten Fehler zuerst) */
+  S.miss = obj(S.miss); Object.keys(S.miss).forEach(id=>{ if(!(S.miss[id]>0)) delete S.miss[id]; });
+  Object.keys(S.weak).forEach(id=>{ if(!S.miss[id]) S.miss[id]=1; });
   S.focus = S.focus===true;
   normalizeTts();
   S.xp = Number(S.xp)||0; S.maxStreak = Number(S.maxStreak)||0;
@@ -653,13 +657,14 @@ function memCounts(pool){
   let neu=0, weak=0, due=0, later=0;
   pool.forEach(v=>{ if(!S.seen[v.id]) neu++; if(S.weak[v.id]!=null) weak++; else if(S.rev[v.id]) { if(isDueRev(v.id)) due++; else later++; } });
   const r = roundInfo(pool);
-  return {neu, weak, due, later, total:pool.length, roundDone:r.done, roundTotal:r.total};
+  return {neu, weak, due, later, total:pool.length, roundDone:r.done, roundTotal:r.total, roundNum:r.n};
 }
 function roundInfo(pool){
-  const key=scopeKey(), done = S.round.key===key ? S.round.done : {};
-  return {done: pool.filter(v=>done[v.id]).length, total: pool.length};
+  const key=scopeKey(), same = S.round.key===key, done = same ? S.round.done : {};
+  return {done: pool.filter(v=>done[v.id]).length, total: pool.length, n: same ? (S.round.n||1) : 1};
 }
-let focusEmpty = false;   /* Fokus-Modus: nichts Neues/Falsches mehr übrig → normale Mischung */
+let focusEmpty = false;
+let roundNote = "";   /* einmalige Meldung, wenn eine Runde geschafft ist */   /* Fokus-Modus: nichts Neues/Falsches mehr übrig → normale Mischung */
 function nextVocab(){
   const base = poolForScope();
   let pool = base;
@@ -676,14 +681,21 @@ function nextVocab(){
   if(dueRev.length && r < 0.75) return take(dueRev[Math.floor(Math.random()*dueRev.length)]);
   /* 3. gemerkte Runde: jedes Wort der Auswahl kommt einmal dran, bevor sich etwas wiederholt – auch über mehrere Tage */
   const key = scopeKey();
-  if(S.round.key!==key){ S.round = {key, done:{}}; }
+  if(S.round.key!==key){ S.round = {key, done:{}, n:1}; }
   let cand = pool.filter(v => !S.round.done[v.id]);
   if(!cand.length){
     pool.forEach(v=>{ delete S.round.done[v.id]; });   /* Runde komplett → neue Runde */
+    S.round.n = (S.round.n||1) + 1;
+    roundNote = `🎉 Runde ${S.round.n-1} geschafft – alle ${pool.length} Wörter deiner Auswahl waren dran! In Runde ${S.round.n} kommen die Wörter mit den meisten Fehlern zuerst.`;
     cand = pool.slice();
   }
   const fresh = cand.filter(notRecent);
-  const list = fresh.length ? fresh : cand;
+  let list = fresh.length ? fresh : cand;
+  if((S.round.n||1) > 1){
+    /* ab Runde 2: oft falsch beantwortete Wörter zuerst, bei gleich vielen Fehlern zufällig */
+    const top = Math.max(...list.map(v=>S.miss[v.id]||0));
+    list = list.filter(v=>(S.miss[v.id]||0)===top);
+  }
   return take(list[Math.floor(Math.random()*list.length)]);
 }
 function norm(s){ return (s||"").toLowerCase().replace(/\u2019/g,"'").replace(/\s+/g," ").replace(/[.!?]$/,"").trim(); }
@@ -982,7 +994,7 @@ function showMap(){
 function memBox(){
   const c = memCounts();
   const parts = [`🔁 <b>${c.weak}</b> auf der Wiederholungsliste`, `📅 <b>${c.due}</b> Kontrolle${c.due===1?"":"n"} heute fällig`, `🆕 <b>${c.neu}</b> noch nie geübt`];
-  return `<div class="memBox">${parts.join(" · ")}<br><span style="opacity:.8">Runde: ${c.roundDone} von ${c.roundTotal} Wörtern deiner Auswahl schon dran${S.focus?" · 🎯 Fokus-Modus an":""}</span></div>`;
+  return `<div class="memBox">${parts.join(" · ")}<br><span style="opacity:.8">Runde ${c.roundNum}: ${c.roundDone} von ${c.roundTotal} Wörtern deiner Auswahl schon dran${c.roundNum>1?" (die mit den meisten Fehlern zuerst)":""}${S.focus?" · 🎯 Fokus-Modus an":""}</span></div>`;
 }
 function scopeLabel(){
   if(S.scope==="pages"){
@@ -1107,10 +1119,11 @@ function nextBattleQuestion(){
 }
 
 function focusLine(){
-  if(!S.focus) return "";
-  if(focusEmpty) return `<div class="hint-sm" style="text-align:center;color:var(--gold2)">🎯 Fokus-Modus: In deiner Auswahl ist nichts Neues und kein Fehlerwort mehr übrig – jetzt kommen alle Wörter gemischt. 🎉</div>`;
+  const rn = roundNote ? `<div class="hint-sm" style="text-align:center;color:var(--gold2)">${roundNote}</div>` : ""; roundNote = "";
+  if(!S.focus) return rn;
+  if(focusEmpty) return rn + `<div class="hint-sm" style="text-align:center;color:var(--gold2)">🎯 Fokus-Modus: In deiner Auswahl ist nichts Neues und kein Fehlerwort mehr übrig – jetzt kommen alle Wörter gemischt. 🎉</div>`;
   const n = focusPool().length;
-  return `<div class="hint-sm" style="text-align:center;color:var(--gold2)">🎯 Fokus-Modus: noch <b>${n}</b> neue oder Fehler-Wörter in deiner Auswahl</div>`;
+  return rn + `<div class="hint-sm" style="text-align:center;color:var(--gold2)">🎯 Fokus-Modus: noch <b>${n}</b> neue oder Fehler-Wörter in deiner Auswahl</div>`;
 }
 function renderBattle(){
   TTS.reg.length = 0;
@@ -1205,7 +1218,8 @@ function resolveAnswer(ok, given){
   const vid = battle.current.id;
   let reviewNote = null;
   S.seen[vid] = 1;
-  const rk = scopeKey(); if(S.round.key!==rk) S.round = {key:rk, done:{}}; S.round.done[vid] = 1;
+  const rk = scopeKey(); if(S.round.key!==rk) S.round = {key:rk, done:{}, n:1}; S.round.done[vid] = 1;
+  if(!ok) S.miss[vid] = (S.miss[vid]||0) + 1;
   if(ok){
     if(S.weak[vid] != null){
       S.weak[vid]++;

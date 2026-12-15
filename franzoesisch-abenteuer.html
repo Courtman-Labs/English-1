@@ -956,7 +956,7 @@ const QS = () => SENTS.filter(s=>!isLocked(s));
 /* ---------- Spielstand ---------- */
 function defaultState(){
   return {started:false, scope:"all", mode:"normal", node:0, xp:0, maxStreak:0, answered:0,
-          stats:{}, tstats:{}, defeated:[], facts:[], weak:{}, stage:{}, tfail:{}, seen:{}, rd:{}, rounds:{}, miss:{}, discOrder:"book",
+          stats:{}, tstats:{}, defeated:[], facts:[], weak:{}, stage:{}, tfail:{}, seen:{}, rd:{}, rounds:{}, miss:{}, rev:{}, discOrder:"book",
           pages:{from:184, to:185, fromWord:"", toWord:"", kinds:"both"},
           map:0, m2:{node:0, defeated:[]}, m3:{node:0, defeated:[]}, tts:{auto:"after", slow:false}, gram:{}};
 }
@@ -975,7 +975,7 @@ function normalizeState(){
       const v = VOCAB[VIDX[P[k]]]; if(typeof P[k]!=="string" || !v || v.info || isLocked(v) || PAGE[v.id]!==pgx) P[k]=""; });
     if(P.from===P.to && P.fromWord && P.toWord && VIDX[P.fromWord] > VIDX[P.toWord]) P.fromWord="";
     if(!["both","v","s"].includes(P.kinds)) P.kinds="both"; }
-  if(!["normal","exam","discover"].includes(S.mode)) S.mode="normal";
+  if(!["normal","exam","discover","repair"].includes(S.mode)) S.mode="normal";
   S.node = Math.max(0, Math.min(NODES.length-1, parseInt(S.node)||0));
   S.xp = Number(S.xp)||0; S.maxStreak = Number(S.maxStreak)||0; S.answered = Number(S.answered)||0;
   S.defeated = S.defeated.filter(i=>Number.isInteger(i) && i>=0 && i<NODES.length);
@@ -1010,6 +1010,9 @@ function normalizeState(){
     Object.keys(S.rd[k]).forEach(id=>{ if(!ITEM[id]) delete S.rd[k][id]; });
   });
   if(!["book","mix"].includes(S.discOrder)) S.discOrder="book";
+  /* Kontrollen nach Tagen (seit Dez. 2026): rev[id] = {st:1..3, due:Tagesnummer} */
+  if(typeof S.rev!=="object" || !S.rev || Array.isArray(S.rev)) S.rev = {};
+  Object.keys(S.rev).forEach(id=>{ const r=S.rev[id]; if(!ITEM[id] || !r || !(r.st>=1 && r.st<=3) || isNaN(Number(r.due)) || S.weak[id]!=null) delete S.rev[id]; });
   Object.keys(S.gram).forEach(id=>{ const st=S.gram[id]; if(!st || typeof st!=="object" || Array.isArray(st)) delete S.gram[id]; });
 }
 function store(){ try{ return window.localStorage; }catch(e){ return null; } }
@@ -1093,15 +1096,35 @@ function discoverPick(){
   }
   return list.find(x=>!recent.includes(x.id)) || list[0];
 }
+/* ---------- Kontrollen nach Tagen (Lernkartei-Prinzip) ----------
+   Eine gemeisterte Fehler-Aufgabe (2× in Folge richtig) wird nach 1, 3 und 7 Tagen noch einmal abgefragt.
+   Erst nach der dritten bestandenen Kontrolle gilt sie als gelernt; ein Fehler setzt sie wieder auf die Wackel-Liste. */
+const REV_DAYS = [1, 3, 7];
+function dayNum(){ const d=new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset()*60000)/86400000); }
+function isDueRev(id){ const r=S.rev[id]; return !!r && r.due<=dayNum(); }
+function dueRevIds(){ return Object.keys(S.rev).filter(id=>ITEM[id] && isDueRev(id)); }
+let repairNotice = "";
+function repairIds(allowed){ return Object.keys(S.weak).concat(dueRevIds()).filter(id=>ITEM[id] && allowed.has(id)); }
 function nextItem(){
   let pv = poolV(), ps = poolS();
   if(!pv.length && !ps.length){ pv = QV(); ps = QS(); }   /* leere Auswahl: nie ohne Aufgabe dastehen */
   const allowed = new Set([...(S.mode==="exam" && ps.length ? [] : pv), ...ps].map(x=>x.id));
   /* Falsch beantwortete Aufgaben kommen bevorzugt wieder dran, bis sie 2× in Folge richtig waren */
   const due = Object.keys(S.weak).filter(id=>allowed.has(id) && !recent.includes(id));
+  const dueRev = dueRevIds().filter(id=>allowed.has(id) && !recent.includes(id));
   let item = null;
-  if(due.length && Math.random() < 0.5){
+  const rr = Math.random();
+  if(S.mode==="repair"){
+    /* Modus „Nur Fehler & Kontrollen“: nur Wackelkandidaten und heute fällige Kontrollen aus dem gewählten Bereich */
+    const all = repairIds(allowed), fresh = all.filter(id=>!recent.includes(id));
+    if(all.length){ item = ITEM[rnd(fresh.length ? fresh : all)]; repairNotice = ""; }
+    else repairNotice = "🎉 Keine Fehler und keine fälligen Kontrollen mehr in diesem Bereich – jetzt geht es normal gemischt weiter.";
+  }
+  if(item){ /* schon gewählt */ }
+  else if(due.length && rr < 0.5){
     item = ITEM[rnd(due)];
+  } else if(dueRev.length && rr < 0.75){
+    item = ITEM[rnd(dueRev)];
   } else if(S.mode==="discover"){
     item = discoverPick();
   } else {
@@ -1223,6 +1246,7 @@ function header(){
       <span class="badge">🗼 ${map2Unlocked() ? totalStamps()+"/"+stampMax() : S.defeated.length+"/"+NODES.length} Stempel</span>
       <span class="badge">📜 ${S.facts.length}/${factMax()} Fakten</span>
       ${weak ? `<span class="badge warnb" title="Aufgaben, die noch zweimal in Folge richtig sein müssen">🔁 ${weak} üben</span>` : ""}
+      ${dueRevIds().length ? `<span class="badge warnb" title="Gemeisterte Aufgaben, die heute zur Kontrolle dran sind">📅 ${dueRevIds().length} Kontrolle${dueRevIds().length===1?"":"n"}</span>` : ""}
     </div></header>`;
 }
 function nav(){
@@ -3650,6 +3674,11 @@ function renderBattle(){
       ${fd?"":`<div class="hint-sm center">Akzente und Apostrophe zählen (j'habite, à, é …). Groß-/Kleinschreibung und Satzzeichen nicht.</div>`}`;
   }
   let discHTML = "";
+  if(S.mode==="repair"){
+    const allowed = new Set(poolV().concat(poolS()).map(x=>x.id)), n = repairIds(allowed).length;
+    discHTML = `<div class="discBox">${repairNotice ? `<div class="discNote">${esc(repairNotice)}</div>` : ""}
+      <div class="top"><span>🔁 Nur Fehler & Kontrollen</span><span>noch <b>${n}</b> offen in diesem Bereich</span></div></div>`;
+  }
   if(S.mode==="discover"){
     const d = discoverStats(), pct = d.total ? Math.round(d.done/d.total*100) : 0;
     discHTML = `<div class="discBox">${roundNotice ? `<div class="discNote">${esc(roundNotice)}</div>` : ""}
@@ -3753,10 +3782,15 @@ function resolve(ok, given, r){
   if(ok){
     if(S.weak[it.id]!=null){
       S.weak[it.id]++;
-      if(S.weak[it.id] >= 2){ delete S.weak[it.id]; notes.push("✅ Gemeistert! Diese Aufgabe kommt jetzt wieder normal dran."); }
+      if(S.weak[it.id] >= 2){ delete S.weak[it.id]; S.rev[it.id] = {st:1, due: dayNum()+REV_DAYS[0]}; notes.push("✅ Gemeistert! Zur Sicherheit kommt diese Aufgabe morgen noch einmal zur Kontrolle."); }
       else notes.push("🔁 Noch einmal richtig, dann sitzt es!");
+    } else if(isDueRev(it.id)){
+      const st = S.rev[it.id].st;
+      if(st >= REV_DAYS.length){ delete S.rev[it.id]; notes.push("🏅 Sitzt! Auch nach einer Woche noch gewusst – diese Aufgabe ist gelernt."); }
+      else { S.rev[it.id] = {st:st+1, due: dayNum()+REV_DAYS[st]}; notes.push(`📅 Kontrolle bestanden! Nächste Kontrolle in ${REV_DAYS[st]} Tagen.`); }
     }
   } else {
+    delete S.rev[it.id];
     S.weak[it.id] = 0;
     notes.push("🔁 Diese Aufgabe kommt bald wieder – bis du sie zweimal in Folge richtig hast.");
   }
@@ -3957,6 +3991,7 @@ function showEval(){
       <p class="hint-sm" style="margin-top:12px">Beantwortet insgesamt: <b>${S.answered}</b> · längste Serie: <b>${S.maxStreak}</b> · XP: <b>${S.xp}</b></p>
     </div>
     <div class="card">
+      <div class="hint-sm" style="margin:0 0 8px">📅 Kontrollen: <b>${dueRevIds().length}</b> heute fällig · <b>${Object.keys(S.rev).filter(id=>ITEM[id]).length - dueRevIds().length}</b> für die nächsten Tage geplant (nach 1, 3 und 7 Tagen).</div>
       <div class="sectionTitle" style="font-size:16px;margin-top:0">🔁 Wackelkandidaten (${weakIds.length})</div>
       <div class="hint-sm" style="margin-bottom:6px">Diese Aufgaben waren zuletzt falsch und kommen häufiger dran, bis sie zweimal in Folge richtig sind.</div>
       ${weakHTML}
@@ -3969,7 +4004,7 @@ function msg(text, ok){
   const b = document.getElementById("msg"); if(!b) return;
   b.style.display = "block"; b.style.borderColor = ok ? "rgba(90,154,90,.7)" : "rgba(192,69,58,.7)"; b.innerHTML = text;
 }
-function modeName(){ return S.mode==='exam' ? 'Klassenarbeit (nur Sätze)' : S.mode==='discover' ? '🔍 Neu entdecken' : 'Normal (Sätze + Vokabeln)'; }
+function modeName(){ return S.mode==='exam' ? 'Klassenarbeit (nur Sätze)' : S.mode==='discover' ? '🔍 Neu entdecken' : S.mode==='repair' ? '🔁 Nur Fehler & Kontrollen' : 'Normal (Sätze + Vokabeln)'; }
 function setPages(ch){
   const P = S.pages; Object.assign(P, ch);
   if("from" in ch){ P.from=+P.from; if(P.to<P.from) P.to=P.from; P.fromWord=""; }
@@ -4041,8 +4076,11 @@ function showSettings(){
       <div class="seg" style="margin-top:8px">
         <button class="${S.mode==="normal"?"on":""}" onclick="setMode('normal')">Normal (⅔ Sätze, ⅓ Vokabeln)</button>
         <button class="${S.mode==="exam"?"on":""}" onclick="setMode('exam')">Klassenarbeit (nur Sätze)</button>
-        <button class="${S.mode==="discover"?"on":""}" onclick="setMode('discover')">🔍 Neu entdecken</button></div>
+        <button class="${S.mode==="discover"?"on":""}" onclick="setMode('discover')">🔍 Neu entdecken</button>
+        <button class="${S.mode==="repair"?"on":""}" onclick="setMode('repair')">🔁 Nur Fehler & Kontrollen</button></div>
       <div class="hint-sm" style="margin-top:8px">Im Klassenarbeits-Modus kommen nur ganze Sätze dran – immer vom Deutschen ins Französische, so wird auch in der Arbeit geprüft.</div>
+      <div class="hint-sm" style="margin-top:6px"><b>Nur Fehler & Kontrollen:</b> Es kommen nur Wackelkandidaten (falsch beantwortet, noch nicht zweimal in Folge richtig) und heute fällige Kontrollen aus dem gewählten Bereich dran. Sind keine mehr offen, geht es normal gemischt weiter. ${(()=>{ const a=new Set(poolV().concat(poolS()).map(x=>x.id)); return `Gerade offen: <b>${Object.keys(S.weak).filter(id=>a.has(id)).length}</b> Wackelkandidaten · <b>${dueRevIds().filter(id=>a.has(id)).length}</b> fällige Kontrollen.`; })()}</div>
+      <div class="hint-sm" style="margin-top:6px"><b>Kontrollen:</b> Hast du eine Fehler-Aufgabe zweimal in Folge richtig, kommt sie nach 1, 3 und 7 Tagen noch einmal zur Kontrolle – in jedem Modus. Erst dann gilt sie als gelernt.</div>
       <div class="hint-sm" style="margin-top:6px"><b>Neu entdecken:</b> Es kommen nur Aufgaben dran, die in dieser Runde noch nicht beantwortet wurden – Vokabeln und Sätze gemischt, bis alles einmal dran war (+100 XP). Danach startet die nächste Runde mit den kniffligen Aufgaben zuerst. Falsch beantwortete Aufgaben kommen weiter häufiger wieder, bis sie zweimal in Folge richtig sind.</div>
       ${S.mode==="discover" ? `<div style="margin-top:10px"><b>Reihenfolge in Runde 1</b>
         <div class="seg" style="margin-top:6px"><button class="${S.discOrder==="book"?"on":""}" onclick="setOrder('book')">Nach Buchseite</button>
